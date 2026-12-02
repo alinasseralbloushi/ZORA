@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "ZORA Electronics"
+description = "A premium bilingual electronics storefront with realistic product offers, instant search and filters, favorites, a persistent shopping cart, product detail views, and a demo-only checkout."
+version = "1.0.0"
+id = "artifacts/zora-store"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18213
+
+[services.development]
+run = "pnpm --filter @workspace/zora-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zora-store", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/zora-store/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18213"
+BASE_PATH = "/"
