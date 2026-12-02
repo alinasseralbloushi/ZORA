@@ -410,12 +410,12 @@
 .dark-theme input::placeholder,
 .dark-theme textarea::placeholder { color: #8d9bb0; }
 
-.zora-shell label:has(> :is([data-testid="input-checkout-name"], [data-testid="input-checkout-email"])) {
+.zora-shell label:has(> :is([data-testid="input-checkout-name"], [data-testid="input-checkout-email"], [data-testid="input-checkout-phone"], [data-testid="input-checkout-address"])) {
   color: #1d4ed8;
   font-weight: 800;
   font-size: 14px;
 }
-.zora-shell.dark-theme label:has(> :is([data-testid="input-checkout-name"], [data-testid="input-checkout-email"])) {
+.zora-shell.dark-theme label:has(> :is([data-testid="input-checkout-name"], [data-testid="input-checkout-email"], [data-testid="input-checkout-phone"], [data-testid="input-checkout-address"])) {
   color: #93c5fd;
 }
 
