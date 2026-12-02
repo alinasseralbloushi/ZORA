@@ -39,18 +39,18 @@ function ShopShell({ children }: { children: ReactNode }) {
   const { lang, setLang, cart, favorites, t, darkMode, toggleTheme } = useStore(); const [menuOpen, setMenuOpen] = useState(false); const [searchOpen, setSearchOpen] = useState(false); const [search, setSearch] = useState(''); const [location, setLocation] = useLocation();
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   const revealRoot = useScrollReveal(location, lang);
-  const nav = [{ href: '/products', ar: 'تسوّق', en: 'Shop' }, { href: '/categories', ar: 'التصنيفات', en: 'Categories' }, { href: '/deals', ar: 'العروض', en: 'Offers' }, { href: '/about', ar: 'عن زورا', en: 'Our story' }];
+  const nav = [{ href: '/', ar: 'الرئيسية', en: 'Home' }, { href: '/products', ar: 'تسوّق', en: 'Shop' }, { href: '/categories', ar: 'التصنيفات', en: 'Categories' }, { href: '/deals', ar: 'العروض', en: 'Offers' }, { href: '/about', ar: 'عن زورا', en: 'Our story' }];
   const submitSearch = (e: FormEvent) => { e.preventDefault(); setLocation(`/products${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ''}`); setSearchOpen(false); setMenuOpen(false); };
   return <div className={`zora-shell selection-blue text-[#172033] ${darkMode ? 'dark-theme' : ''}`}>
     <div className="bg-[#101827] text-white text-[11px] sm:text-xs tracking-wide text-center px-3 py-2 flex justify-center items-center gap-2" data-testid="text-announcement"><Sparkles size={13} className="text-[#ffb547]" />{t('توصيل مجاني على الطلبات فوق 25 د.ك · تسوّق بثقة', 'Complimentary delivery on orders over 25 KWD · Shop with confidence')}<ArrowLeft size={13} className={lang === 'ar' ? '' : 'rotate-180'} /></div>
     <header className="sticky top-0 z-40 bg-[#f7f9fc]/95 backdrop-blur-xl border-b border-[#e8edf4]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12">
         <div className="h-[72px] flex items-center justify-between gap-3">
-          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} data-testid="button-mobile-menu" className="md:hidden p-2 rounded-lg hover:bg-[#edf1f7]">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} data-testid="button-mobile-menu" className="lg:hidden p-2 rounded-lg hover:bg-[#edf1f7]">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
           <Link href="/" data-testid="link-brand" className="flex items-center gap-2.5 shrink-0">
             <span className="w-9 h-9 bg-[#101827] rounded-[12px] grid place-items-center text-white font-extrabold text-[15px] zora-display relative"><span className="absolute w-2 h-2 bg-[#ffb547] rounded-sm -top-1 -right-1" />Z</span><span className="leading-none"><span className="block text-[22px] tracking-[.2em] font-extrabold zora-display">ZORA</span><span className="block text-[8px] tracking-[.16em] mt-1 text-[#6d7788]">{t('إلكترونيات مختارة', 'CURATED ELECTRONICS')}</span></span>
           </Link>
-          <nav className="hidden md:flex items-center gap-7 lg:gap-9">
+          <nav className="hidden lg:flex items-center gap-7 lg:gap-9">
             {nav.map(item => <Link key={item.href} href={item.href} data-testid={`link-nav-${item.href.replace('/', '') || 'home'}`} className={`text-[13px] font-semibold transition-colors hover:text-[#2563eb] ${location === item.href ? 'text-[#2563eb]' : 'text-[#505c70]'}`}>{t(item.ar, item.en)}</Link>)}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
@@ -62,7 +62,7 @@ function ShopShell({ children }: { children: ReactNode }) {
             <Link href="/account" aria-label={t('الحساب التجريبي', 'Demo account')} data-testid="link-account" className="hidden sm:grid w-10 h-10 place-items-center rounded-lg hover:bg-[#edf1f7]"><UserRound size={18} /></Link>
           </div>
         </div>
-        {menuOpen && <div className="md:hidden pb-4 grid gap-1 border-t border-[#e8edf4] pt-3 page-enter">
+        {menuOpen && <div className="lg:hidden pb-4 grid gap-1 border-t border-[#e8edf4] pt-3 page-enter">
           <form onSubmit={submitSearch} className="flex items-center gap-2 rounded-lg bg-white border border-[#e1e7ef] px-3 h-11 mb-1"><Search size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('ابحث عن منتج...', 'Search products...')} data-testid="input-mobile-search" className="outline-none bg-transparent w-full text-sm" /></form>
           {nav.map(item => <Link key={item.href} onClick={() => setMenuOpen(false)} href={item.href} data-testid={`link-mobile-${item.href.replace('/', '')}`} className="py-2.5 px-2 text-sm font-semibold hover:text-[#2563eb]">{t(item.ar, item.en)}</Link>)}
           <Link href="/account" onClick={() => setMenuOpen(false)} className="py-2.5 px-2 text-sm">{t('الحساب التجريبي', 'Demo account')}</Link>
