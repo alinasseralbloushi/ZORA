@@ -409,6 +409,28 @@
 .dark-theme select { color: #e8edf5; background-color: #202c3e; border-color: #3a4860; }
 .dark-theme input::placeholder,
 .dark-theme textarea::placeholder { color: #8d9bb0; }
+
+/* Keep text-entry boundaries visible in both storefront themes. */
+.zora-shell main :is(input:not([type="range"]), textarea, select) {
+  border: 1px solid #7c8da8;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.zora-shell main :is(input:not([type="range"]), textarea, select):hover {
+  border-color: #2563eb;
+}
+.zora-shell main :is(input:not([type="range"]), textarea, select):focus-visible {
+  border-color: #2563eb;
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 12%);
+}
+.zora-shell.dark-theme main :is(input:not([type="range"]), textarea, select) {
+  border-color: #8298bc;
+}
+.zora-shell.dark-theme main :is(input:not([type="range"]), textarea, select):is(:hover, :focus-visible) {
+  border-color: #83b0ff;
+  outline-color: #83b0ff;
+}
 .dark-theme .hero-offer-buy { background-color: #fff; color: #101827; }
 .dark-theme .product-card > .relative { background-color: #f0f3f8; }
 .dark-theme .product-card > .relative img,
