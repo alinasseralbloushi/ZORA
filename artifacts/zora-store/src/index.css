@@ -336,6 +336,100 @@
 .soft-grid { background-image: radial-gradient(#9eabc1 0.65px, transparent .65px); background-size: 16px 16px; }
 .selection-blue::selection { background: #2563eb; color: white; }
 
+.scroll-text-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 700ms ease-out, transform 700ms cubic-bezier(.2,.7,.2,1);
+}
+.scroll-text-reveal.scroll-text-visible,
+.scroll-text-reveal:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-text-reveal { opacity: 1; transform: none; transition: none; }
+}
+@media print {
+  .scroll-text-reveal { opacity: 1; transform: none; }
+}
+
+.hero-panel { isolation: isolate; min-height: 510px; }
+.hero-orbit { width: min(55vw, 650px); aspect-ratio: 1; inset-inline-end: -13%; top: -21%; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 0 44px rgba(255,255,255,.025), 0 0 0 92px rgba(255,255,255,.018); pointer-events: none; }
+.hero-layout { min-height: 510px; }
+.hero-copy { position: relative; z-index: 2; }
+.hero-visual { display: grid; grid-template-rows: minmax(210px,1fr) auto; gap: 12px; width: 100%; max-width: 510px; justify-self: center; align-self: stretch; }
+.hero-phone-wrap { display: grid; place-items: center; min-height: 220px; overflow: hidden; }
+.hero-phone { width: min(100%, 360px); height: 100%; max-height: 350px; object-fit: contain; animation: phone-float 5.5s ease-in-out infinite; }
+.hero-offer { align-self: end; padding: 15px 17px; border: 1px solid rgba(255,255,255,.15); border-radius: 17px; background: rgba(30,44,66,.94); box-shadow: 0 18px 50px rgba(0,0,0,.2); animation: offer-in .36s ease both; }
+.hero-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.42); transition: transform .2s ease, background-color .2s ease; }
+.hero-dot.is-active { width: 16px; background: #ffb547; }
+@keyframes phone-float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes offer-in { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.dark-theme { min-height: 100dvh; color: #e8edf5; background: #131b29; }
+.dark-theme header { background-color: rgba(19,27,41,.96); border-color: #2a3649; }
+.dark-theme [class*="text-[#505c70]"] { color: #c2ccda; }
+.dark-theme [class*="bg-[#ffb547]"] { color: #172033; }
+.dark-theme [class*="bg-white"] { background-color: #1d2839; }
+.dark-theme [class*="bg-[#f7f9fc]"],
+.dark-theme [class*="bg-[#eef3fa]"],
+.dark-theme [class*="bg-[#edf1f7]"],
+.dark-theme [class*="bg-[#edf3ff]"],
+.dark-theme [class*="bg-[#e9f0ff]"] { background-color: #202c3e; }
+.dark-theme [class*="border-[#e"],
+.dark-theme [class*="border-[#d"],
+.dark-theme [class*="divide-[#e"] { border-color: #344156; }
+.dark-theme [class*="text-[#172033]"],
+.dark-theme [class*="text-[#253149]"],
+.dark-theme [class*="text-[#566176]"],
+.dark-theme [class*="text-[#647084]"],
+.dark-theme [class*="text-[#47546a]"],
+.dark-theme [class*="text-[#59667a]"],
+.dark-theme [class*="text-[#58657a]"],
+.dark-theme [class*="text-[#68758a]"],
+.dark-theme [class*="text-[#69758a]"],
+.dark-theme [class*="text-[#6c788d]"],
+.dark-theme [class*="text-[#6d7788]"],
+.dark-theme [class*="text-[#6d7788]"],
+.dark-theme [class*="text-[#6a778a]"],
+.dark-theme [class*="text-[#718096]"],
+.dark-theme [class*="text-[#728096]"],
+.dark-theme [class*="text-[#738096]"],
+.dark-theme [class*="text-[#758197]"],
+.dark-theme [class*="text-[#778296]"],
+.dark-theme [class*="text-[#8390a3]"],
+.dark-theme [class*="text-[#8692a4]"],
+.dark-theme [class*="text-[#8b95a5]"],
+.dark-theme [class*="text-[#929bab]"],
+.dark-theme [class*="text-[#98a1ae]"],
+.dark-theme [class*="text-[#98a2b1]"],
+.dark-theme [class*="text-[#9aa3b0]"] { color: #b4c0d2; }
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select { color: #e8edf5; background-color: #202c3e; border-color: #3a4860; }
+.dark-theme input::placeholder,
+.dark-theme textarea::placeholder { color: #8d9bb0; }
+.dark-theme .hero-offer-buy { background-color: #fff; color: #101827; }
+.dark-theme .product-card > .relative { background-color: #f0f3f8; }
+.dark-theme .product-card > .relative img,
+.dark-theme [data-testid^="img-detail-"],
+.dark-theme [data-testid^="img-product-"] { filter: none; mix-blend-mode: multiply; }
+
+@media (max-width: 1023px) {
+  .hero-panel { min-height: 0; }
+  .hero-layout { min-height: 0; }
+}
+@media (max-width: 639px) {
+  .hero-layout { gap: 10px; padding: 24px 20px 20px; }
+  .hero-visual { grid-template-rows: 205px auto; max-width: none; gap: 8px; }
+  .hero-phone-wrap { min-height: 0; }
+  .hero-phone { max-height: 205px; }
+  .hero-offer { padding: 13px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-phone, .hero-offer, .hero-dot { animation: none; transition: none; }
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

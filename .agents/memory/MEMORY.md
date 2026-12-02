@@ -1,0 +1,1 @@
+- [ZORA visual constraints](zora-visual-constraints.md) — preserve product appearance when changing themes; keep one cohesive responsive design.
