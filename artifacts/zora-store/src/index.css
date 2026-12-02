@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
+@import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -80,6 +82,10 @@
   --elevate-2: rgba(0, 0, 0, 0.08);
 
   --background: 220 33% 98%;
+  --zora-green: #39845c;
+  --zora-green-ink: #315d46;
+  --zora-green-surface: #edf5ef;
+  --zora-green-border: #d2e5d8;
 
   --foreground: 220 34% 14%;
 
@@ -336,6 +342,8 @@
 .soft-grid { background-image: radial-gradient(#9eabc1 0.65px, transparent .65px); background-size: 16px 16px; }
 .selection-blue::selection { background: #2563eb; color: white; }
 
+.cl-formFieldInput::placeholder { color: #78869b; opacity: 1; }
+
 .scroll-text-reveal {
   opacity: 0;
   transform: translateY(20px);
@@ -367,11 +375,23 @@
 @keyframes offer-in { from { opacity: .45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .dark-theme { min-height: 100dvh; color: #e8edf5; background: #131b29; }
+.dark-theme {
+  --zora-green: #9ed3b2;
+  --zora-green-ink: #c2e5ce;
+  --zora-green-surface: #20372d;
+  --zora-green-border: #3c5d4b;
+}
+.zora-green-surface { background-color: var(--zora-green-surface); }
+.zora-green-status { color: var(--zora-green-ink); }
+.zora-green-icon { color: var(--zora-green); }
+.zora-green-chip { color: var(--zora-green-ink); background-color: var(--zora-green-surface); border: 1px solid var(--zora-green-border); }
+.dark-theme .zora-green-surface > * { border-color: var(--zora-green-border); }
 .dark-theme header { background-color: rgba(19,27,41,.96); border-color: #2a3649; }
 .dark-theme [class*="text-[#505c70]"] { color: #c2ccda; }
 .dark-theme [class*="bg-[#ffb547]"] { color: #172033; }
 .dark-theme [class*="bg-white"] { background-color: #1d2839; }
 .dark-theme [class*="bg-[#f7f9fc]"],
+.dark-theme [class*="bg-[#f8faff]"],
 .dark-theme [class*="bg-[#eef3fa]"],
 .dark-theme [class*="bg-[#edf1f7]"],
 .dark-theme [class*="bg-[#edf3ff]"],

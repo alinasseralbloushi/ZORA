@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 52" role="img" aria-label="ZORA">
+  <rect width="52" height="52" rx="15" fill="#101827"/>
+  <path d="M14 17h25v5L23 35h16v6H13v-5l16-13H14z" fill="#fff"/>
+  <rect x="37" y="8" width="8" height="8" rx="2" fill="#ffb547"/>
+  <text x="64" y="37" fill="#101827" font-family="Manrope, sans-serif" font-size="29" font-weight="800" letter-spacing="5">ZORA</text>
+</svg>
