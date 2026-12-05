@@ -28,6 +28,7 @@ import type {
   ChatAnswer,
   ChatError,
   ChatInput,
+  ExchangeRate,
   HealthStatus
 } from './api.schemas';
 
@@ -57,6 +58,107 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetExchangeRateUrl = () => {
+
+
+
+
+  return `/api/exchange-rate`
+}
+
+/**
+ * @summary Latest reference rate from Kuwaiti dinar to US dollar
+ */
+export const getExchangeRate = async ( options?: Parameters<typeof customFetch>[1]): Promise<ExchangeRate> => {
+
+  return customFetch<ExchangeRate>(getGetExchangeRateUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExchangeRateQueryKey = () => {
+    return [
+    `/api/exchange-rate`
+    ] as const;
+    }
+
+
+export const getGetExchangeRateQueryOptions = <TData = Awaited<ReturnType<typeof getExchangeRate>>, TError = ErrorType<ChatError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExchangeRateQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExchangeRate>>> = ({ signal }) => getExchangeRate({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExchangeRateQueryResult = NonNullable<Awaited<ReturnType<typeof getExchangeRate>>>
+export type GetExchangeRateQueryError = ErrorType<ChatError>
+
+
+export function useGetExchangeRate<TData = Awaited<ReturnType<typeof getExchangeRate>>, TError = ErrorType<ChatError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExchangeRate>>,
+          TError,
+          Awaited<ReturnType<typeof getExchangeRate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExchangeRate<TData = Awaited<ReturnType<typeof getExchangeRate>>, TError = ErrorType<ChatError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExchangeRate>>,
+          TError,
+          Awaited<ReturnType<typeof getExchangeRate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExchangeRate<TData = Awaited<ReturnType<typeof getExchangeRate>>, TError = ErrorType<ChatError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Latest reference rate from Kuwaiti dinar to US dollar
+ */
+
+export function useGetExchangeRate<TData = Awaited<ReturnType<typeof getExchangeRate>>, TError = ErrorType<ChatError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExchangeRate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExchangeRateQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSendChatMessageUrl = () => {
 

@@ -5,6 +5,37 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ExchangeRateBase = typeof ExchangeRateBase[keyof typeof ExchangeRateBase];
+
+
+export const ExchangeRateBase = {
+  KWD: 'KWD',
+} as const;
+
+export type ExchangeRateQuote = typeof ExchangeRateQuote[keyof typeof ExchangeRateQuote];
+
+
+export const ExchangeRateQuote = {
+  USD: 'USD',
+} as const;
+
+export type ExchangeRateSource = typeof ExchangeRateSource[keyof typeof ExchangeRateSource];
+
+
+export const ExchangeRateSource = {
+  Frankfurter: 'Frankfurter',
+} as const;
+
+export interface ExchangeRate {
+  base: ExchangeRateBase;
+  quote: ExchangeRateQuote;
+  /** @exclusiveMinimum 0 */
+  rate: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  source: ExchangeRateSource;
+}
+
 export type ChatMessageRole = typeof ChatMessageRole[keyof typeof ChatMessageRole];
 
 
@@ -22,6 +53,14 @@ export interface ChatMessage {
   content: string;
 }
 
+export type ChatInputCurrency = typeof ChatInputCurrency[keyof typeof ChatInputCurrency];
+
+
+export const ChatInputCurrency = {
+  KWD: 'KWD',
+  USD: 'USD',
+} as const;
+
 export type ChatInputLanguage = typeof ChatInputLanguage[keyof typeof ChatInputLanguage];
 
 
@@ -31,6 +70,7 @@ export const ChatInputLanguage = {
 } as const;
 
 export interface ChatInput {
+  currency?: ChatInputCurrency;
   language: ChatInputLanguage;
   /** @maxLength 80 */
   productId?: string;

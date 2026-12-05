@@ -13,6 +13,7 @@ import { categories, products, type Product } from '@/data/catalog';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { AccountProfile, AuthPage, CheckoutAccountChoice, CheckoutIdentity } from '@/components/auth/AuthComponents';
 import { ShoppingAssistant } from '@/components/ShoppingAssistant';
+import { CurrencyProvider, CurrencyToolbar, useCurrency } from '@/components/CurrencyProvider';
 
 type Lang = 'ar' | 'en';
 type Cart = Record<string, number>;
@@ -24,7 +25,6 @@ const queryClient = new QueryClient();
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
-const formatPrice = (n: number, currencyLang: Lang = (localStorage.getItem('zora-lang') as Lang) || 'ar') => `${n.toFixed(3)} ${currencyLang === 'ar' ? 'د.ك' : 'KWD'}`;
 
 function App() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('zora-lang') as Lang) || 'ar');
@@ -37,7 +37,7 @@ function App() {
   useEffect(() => { localStorage.setItem('zora-favorites', JSON.stringify(favorites)); }, [favorites]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
   const value: StoreState = { lang, setLang: (next) => { localStorage.setItem('zora-lang', next); setLang(next); }, darkMode, toggleTheme: () => setDarkMode(old => { localStorage.setItem('zora-theme', old ? 'light' : 'dark'); return !old; }), cart, favorites, setQty: (id, qty) => setCartState((old) => { const next = { ...old }; if (qty <= 0) delete next[id]; else next[id] = qty; return next; }), toggleFavorite: (id) => setFavorites((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]), addToCart: (id) => { setCartState((old) => ({ ...old, [id]: (old[id] || 0) + 1 })); setToast(lang === 'ar' ? 'أُضيف إلى حقيبتك' : 'Added to your bag'); }, t: (ar, en) => lang === 'ar' ? ar : en };
-  return <QueryClientProvider client={queryClient}><TooltipProvider><Store.Provider value={value}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><ClerkProviderWithRoutes><Toaster />{toast && <div role="status" data-testid="status-cart-added" className="fixed bottom-5 z-[60] left-5 bg-[#101827] text-white px-5 py-3 rounded-xl shadow-xl flex gap-2 items-center page-enter"><Check size={17} className="text-[#ffb547]" />{toast}</div>}</ClerkProviderWithRoutes></WouterRouter></Store.Provider></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><CurrencyProvider lang={lang}><TooltipProvider><Store.Provider value={value}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><ClerkProviderWithRoutes><Toaster />{toast && <div role="status" data-testid="status-cart-added" className="fixed bottom-5 z-[60] left-5 bg-[#101827] text-white px-5 py-3 rounded-xl shadow-xl flex gap-2 items-center page-enter"><Check size={17} className="text-[#ffb547]" />{toast}</div>}</ClerkProviderWithRoutes></WouterRouter></Store.Provider></TooltipProvider></CurrencyProvider></QueryClientProvider>;
 }
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -152,13 +152,14 @@ function SignInRoute() { const { t } = useStore(); return <AuthPage kind="sign-i
 function SignUpRoute() { const { t } = useStore(); return <AuthPage kind="sign-up" copy={t} />; }
 
 function ShopShell({ children }: { children: ReactNode }) {
+  const { formatPrice } = useCurrency();
   const { lang, setLang, cart, favorites, t, darkMode, toggleTheme } = useStore(); const [menuOpen, setMenuOpen] = useState(false); const [searchOpen, setSearchOpen] = useState(false); const [search, setSearch] = useState(''); const [location, setLocation] = useLocation();
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   const revealRoot = useScrollReveal(location, lang);
   const nav = [{ href: '/', ar: 'الرئيسية', en: 'Home' }, { href: '/products', ar: 'تسوّق', en: 'Shop' }, { href: '/categories', ar: 'التصنيفات', en: 'Categories' }, { href: '/deals', ar: 'العروض', en: 'Offers' }, { href: '/about', ar: 'عن زورا', en: 'Our story' }];
   const submitSearch = (e: FormEvent) => { e.preventDefault(); setLocation(`/products${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ''}`); setSearchOpen(false); setMenuOpen(false); };
   return <div className={`zora-shell selection-blue text-[#172033] ${darkMode ? 'dark-theme' : ''}`}>
-    <div className="bg-[#101827] text-white text-[11px] sm:text-xs tracking-wide text-center px-3 py-2 flex justify-center items-center gap-2" data-testid="text-announcement"><Sparkles size={13} className="text-[#ffb547]" />{t('توصيل مجاني على الطلبات فوق 25 د.ك · تسوّق بثقة', 'Complimentary delivery on orders over 25 KWD · Shop with confidence')}<ArrowLeft size={13} className={lang === 'ar' ? '' : 'rotate-180'} /></div>
+    <div className="bg-[#101827] text-white text-[11px] sm:text-xs tracking-wide text-center px-3 py-2 flex justify-center items-center gap-2" data-testid="text-announcement"><Sparkles size={13} className="text-[#ffb547]" />{t(`توصيل مجاني على الطلبات فوق ${formatPrice(25)} · تسوّق بثقة`, `Complimentary delivery on orders over ${formatPrice(25)} · Shop with confidence`)}<ArrowLeft size={13} className={lang === 'ar' ? '' : 'rotate-180'} /></div>
     <header className="sticky top-0 z-40 bg-[#f7f9fc]/95 backdrop-blur-xl border-b border-[#e8edf4]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12">
         <div className="h-[72px] flex items-center justify-between gap-3">
@@ -185,6 +186,7 @@ function ShopShell({ children }: { children: ReactNode }) {
         </div>}
       </div>
     </header>
+    <CurrencyToolbar />
     <main ref={revealRoot}>{children}</main>
     <Footer />
     <ShoppingAssistant />
@@ -199,7 +201,7 @@ function Footer() {
         <div><Link href="/" className="text-2xl font-extrabold tracking-[.2em] zora-display">ZORA<span className="text-[#ffb547]">.</span></Link><p className="mt-4 max-w-xs text-sm leading-7 text-slate-400">{t('تقنية الغد. أفضل العروض اليوم.', "Tomorrow's Technology. Today's Best Deals.")}<br />{t('تجربة تسوق إلكترونية مختارة بعناية في الكويت.', 'A considered electronics experience, made for Kuwait.')}</p></div>
         <div><h3 className="text-[11px] text-slate-400 tracking-[.15em] mb-4">{t('اكتشف', 'DISCOVER')}</h3><div className="grid gap-3 text-sm">{[[t('كل المنتجات','All products'),'/products'],[t('التصنيفات','Categories'),'/categories'],[t('العروض الحصرية','Exclusive offers'),'/deals']].map(([label, href]) => <Link key={href} href={href} className="text-slate-200 hover:text-[#ffb547] transition-colors">{label}</Link>)}</div></div>
         <div><h3 className="text-[11px] text-slate-400 tracking-[.15em] mb-4">{t('زورا', 'ZORA')}</h3><div className="grid gap-3 text-sm">{[[t('قصتنا','Our story'),'/about'],[t('تواصل معنا','Contact us'),'/contact'],[t('حسابي','My account'),'/account']].map(([label, href]) => <Link key={href} href={href} className="text-slate-200 hover:text-[#ffb547] transition-colors">{label}</Link>)}</div></div>
-        <div><h3 className="text-[11px] text-slate-400 tracking-[.15em] mb-4">{t('راحة البال، دائماً', 'PEACE OF MIND')}</h3><div className="grid gap-3 text-sm text-slate-300"><span className="flex gap-2"><ShieldCheck size={17} className="text-[#ffb547]" />{t('منتجات أصلية مختارة','Thoughtfully sourced originals')}</span><span className="flex gap-2"><Truck size={17} className="text-[#ffb547]" />{t('توصيل داخل الكويت','Kuwait-wide delivery')}</span><span className="flex gap-2"><CreditCard size={17} className="text-[#ffb547]" />{t('أسعار واضحة بالدينار','Clear pricing in KWD')}</span></div></div>
+        <div><h3 className="text-[11px] text-slate-400 tracking-[.15em] mb-4">{t('راحة البال، دائماً', 'PEACE OF MIND')}</h3><div className="grid gap-3 text-sm text-slate-300"><span className="flex gap-2"><ShieldCheck size={17} className="text-[#ffb547]" />{t('منتجات أصلية مختارة','Thoughtfully sourced originals')}</span><span className="flex gap-2"><Truck size={17} className="text-[#ffb547]" />{t('توصيل داخل الكويت','Kuwait-wide delivery')}</span><span className="flex gap-2"><CreditCard size={17} className="text-[#ffb547]" />{t('أسعار واضحة','Clear pricing')}</span></div></div>
       </div>
       <div className="pt-6 flex flex-col sm:flex-row justify-between gap-3 text-[11px] text-slate-500"><span>© 2025 ZORA Kuwait. {t('جميع الحقوق محفوظة','All rights reserved.')}</span><span>{t('تجربة متجر إلكتروني تجريبية · لا تتم معالجة مدفوعات حقيقية','Demo storefront · no real payments are processed')}</span></div>
     </div>
@@ -209,6 +211,7 @@ function Footer() {
 function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) { return <div className={`text-[10px] sm:text-[11px] tracking-[.19em] font-bold uppercase flex items-center gap-2 ${light ? 'text-[#bed0ff]' : 'text-[#2563eb]'}`}><span className="w-5 h-px bg-current" />{children}</div>; }
 function PageHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) { return <div className="mb-9 sm:mb-12"><Eyebrow>{eyebrow}</Eyebrow><h1 className="zora-display text-3xl sm:text-[42px] leading-tight font-extrabold mt-3">{title}</h1>{subtitle && <p className="text-[#6d7788] mt-3 max-w-2xl leading-7 text-sm sm:text-base">{subtitle}</p>}</div>; }
 function ProductCard({ product }: { product: Product }) {
+  const { formatPrice } = useCurrency();
   const { lang, t, favorites, toggleFavorite, addToCart } = useStore(); const favorite = favorites.includes(product.id);
   return <article data-testid={`card-product-${product.id}`} className="product-card group relative rounded-2xl border border-[#e8edf4] bg-white overflow-hidden hover:border-[#cbd7eb] hover:shadow-[0_12px_32px_rgba(23,32,51,.07)] transition-all duration-300">
     <div className="relative bg-[#f0f3f8] aspect-[1.08] overflow-hidden">
@@ -228,9 +231,10 @@ function ProductCard({ product }: { product: Product }) {
 }
 function ProductGrid({ items }: { items: Product[] }) { const { t } = useStore(); return items.length ? <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">{items.map(p => <ProductCard key={p.id} product={p} />)}</div> : <EmptyState title={t('لم نعثر على منتجات','No products found')} body={t('جرّب تغيير كلمات البحث أو الفلاتر.','Try adjusting your search or filters.')} href="/products" action={t('عرض كل المنتجات','View all products')} />; }
 function EmptyState({ title, body, href, action }: { title: string; body: string; href: string; action: string }) { return <div className="rounded-2xl border border-dashed border-[#cbd6e4] bg-white px-6 py-14 text-center" data-testid="empty-state"><div className="w-12 h-12 rounded-full bg-[#edf3ff] text-[#2563eb] grid place-items-center mx-auto"><ShoppingBag size={21} /></div><h2 className="font-bold text-lg mt-4">{title}</h2><p className="mt-2 text-sm text-[#738096]">{body}</p><Link href={href} className="inline-flex mt-5 bg-[#101827] rounded-lg text-white text-sm px-5 py-3">{action}</Link></div>; }
-function BenefitStrip() { const { t } = useStore(); return <div className="zora-green-surface grid grid-cols-2 lg:grid-cols-4 divide-x divide-[#d2e5d8] rounded-2xl py-4 mt-10">{[[ShieldCheck,t('منتجات أصلية','Original products')],[Truck,t('توصيل موثوق','Reliable delivery')],[CreditCard,t('أسعار بالدينار','Prices in KWD')],[Headphones,t('نحن هنا لمساعدتك','Here when you need us')]].map(([Icon,label]: any,i) => <div className={`flex items-center justify-center gap-2 py-2 ${i>1?'border-t lg:border-t-0 border-[#d2e5d8]':''}`} key={label}><Icon size={17} className={i===0||i===3?'zora-green-icon':'text-[#2563eb]'} /><span className="text-[11px] sm:text-xs font-semibold text-[#47546a]">{label}</span></div>)}</div>; }
+function BenefitStrip() { const { t } = useStore(); return <div className="zora-green-surface grid grid-cols-2 lg:grid-cols-4 divide-x divide-[#d2e5d8] rounded-2xl py-4 mt-10">{[[ShieldCheck,t('منتجات أصلية','Original products')],[Truck,t('توصيل موثوق','Reliable delivery')],[CreditCard,t('أسعار واضحة','Clear prices')],[Headphones,t('نحن هنا لمساعدتك','Here when you need us')]].map(([Icon,label]: any,i) => <div className={`flex items-center justify-center gap-2 py-2 ${i>1?'border-t lg:border-t-0 border-[#d2e5d8]':''}`} key={label}><Icon size={17} className={i===0||i===3?'zora-green-icon':'text-[#2563eb]'} /><span className="text-[11px] sm:text-xs font-semibold text-[#47546a]">{label}</span></div>)}</div>; }
 
 function HomePage() {
+  const { formatPrice } = useCurrency();
   const { lang, t } = useStore(); const featured = products.slice(0,4);
   const heroOffers = products.filter(p => p.discountPercent > 0).slice(0, 5);
   const [offerIndex, setOfferIndex] = useState(0);
@@ -287,7 +291,7 @@ function HomePage() {
     <section className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12 pt-16">
       <div className="bg-[#eef3fa] rounded-[24px] p-7 sm:p-10 lg:px-14 flex flex-col md:flex-row md:items-center justify-between gap-8">
          <div className="max-w-xl"><Eyebrow>{t('على راحتك','MADE FOR YOUR PACE')}</Eyebrow><h2 className="zora-display text-2xl sm:text-3xl font-extrabold mt-3">{t('اشترِ الآن. ادفع بذكاء.','Buy Now. Pay Smart.')}</h2><p className="mt-3 text-sm text-[#647084] leading-7">{t('مثال توضيحي فقط: تقسيم افتراضي للمبلغ على أربع دفعات متساوية. لا تمثل هذه الأرقام خطة دفع متاحة أو مؤكدة.', 'Illustrative example only: a hypothetical split into four equal payments. These figures do not represent an available or verified payment plan.')}</p></div>
-         <div className="min-w-[220px] bg-white rounded-2xl px-6 py-5 border border-[#dfe7f1]"><div className="text-xs text-[#718096]">{t('مثال توضيحي فقط · قيمة افتراضية','Illustrative only · sample total')}</div><div className="font-bold text-2xl mt-1">99.900 <small className="text-sm">{lang==='ar'?'د.ك':'KWD'}</small></div><div className="h-px bg-[#e8edf4] my-4" /><div className="text-xs text-[#718096]">{t('حساب افتراضي لأربع دفعات','Hypothetical four-part estimate')}</div><div className="font-bold text-xl text-[#2563eb] mt-1">24.975 <small className="text-sm">{lang==='ar'?'د.ك':'KWD'}</small></div></div>
+         <div className="min-w-[220px] bg-white rounded-2xl px-6 py-5 border border-[#dfe7f1]"><div className="text-xs text-[#718096]">{t('مثال توضيحي فقط · قيمة افتراضية','Illustrative only · sample total')}</div><div className="font-bold text-2xl mt-1">{formatPrice(99.9)}</div><div className="h-px bg-[#e8edf4] my-4" /><div className="text-xs text-[#718096]">{t('حساب افتراضي لأربع دفعات','Hypothetical four-part estimate')}</div><div className="font-bold text-xl text-[#2563eb] mt-1">{formatPrice(99.9 / 4)}</div></div>
       </div>
       <BenefitStrip />
     </section>
@@ -298,6 +302,7 @@ function HomePage() {
 }
 
 function CatalogPage() {
+  const { formatPrice } = useCurrency();
   const { t, lang } = useStore(); const params = new URLSearchParams(window.location.search); const [query, setQuery] = useState(params.get('q') || ''); const [category, setCategory] = useState(params.get('category') || ''); const [maxPrice, setMaxPrice] = useState(500); const [sort, setSort] = useState('featured');
   const filtered = useMemo(() => products.filter(p => (!query || `${p.name} ${p.arName} ${p.category} ${p.arCategory}`.toLowerCase().includes(query.toLowerCase())) && (!category || p.groups?.includes(category)) && p.salePriceKwd <= maxPrice).sort((a,b) => sort === 'price-low' ? a.salePriceKwd-b.salePriceKwd : sort === 'price-high' ? b.salePriceKwd-a.salePriceKwd : 0), [query, category, maxPrice, sort]);
   return <div className="page-enter max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-12 py-10 sm:py-14">
@@ -316,6 +321,7 @@ function CatalogPage() {
   </div>;
 }
 function ProductPage() {
+  const { formatPrice } = useCurrency();
   const { id } = useParams<{ id: string }>(); const { lang, t, addToCart, favorites, toggleFavorite } = useStore(); const [qty, setQty] = useState(1); const product = products.find(p=>p.id===id);
   if (!product) return <NotFound />;
   const favorite = favorites.includes(product.id);
@@ -343,6 +349,7 @@ function CategoriesPage() {
 function DealsPage() { const {t}=useStore(); const sale=products.filter(p=>p.discountPercent>=12); return <div className="page-enter max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-12 py-10 sm:py-14"><div className="bg-[#ffedcf] rounded-[24px] px-7 py-9 sm:px-12 sm:py-12 mb-11 relative overflow-hidden"><div className="absolute w-64 h-64 rounded-full border-[40px] border-[#f6dcae] top-[-50%] right-[8%]" /><div className="relative"><Eyebrow>{t('حصرياً من زورا','ZORA EXCLUSIVES')}</Eyebrow><h1 className="zora-display text-4xl sm:text-5xl font-extrabold mt-4">{t('قيمة استثنائية.','A little more for less.')}</h1><p className="mt-3 text-sm text-[#71634c] max-w-lg leading-6">{t('تقنية نحبها، بأسعار تجعل قرارك أسهل. هذه اختياراتنا الحالية — لا تفوّت الفرصة.','Tech we love, at prices that make the choice easier. Here are our current picks.')}</p><span className="inline-flex mt-5 bg-[#101827] text-white px-3 py-2 rounded-lg text-xs font-bold">{t(`${sale.length} عروض مختارة`,` ${sale.length} considered offers`)}</span></div></div><ProductGrid items={sale}/></div>; }
 function FavoritesPage() { const {favorites,t}=useStore(); const saved=products.filter(p=>favorites.includes(p.id)); return <div className="page-enter max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-12 py-10 sm:py-14"><PageHeading eyebrow={t('قائمة أمنياتك','YOUR SHORTLIST')} title={t('أحببتها؟ احتفظ بها هنا.','Keep the things you love close.')} subtitle={t('كل ما تحفظه يبقى في جهازك — جاهز حين تكون أنت جاهزاً.','Your shortlist stays on this device, ready when you are.')} />{saved.length?<ProductGrid items={saved}/>:<EmptyState title={t('قائمتك تبدأ من هنا','Your shortlist starts here')} body={t('اضغط على القلب بجانب أي منتج لتجده هنا لاحقاً.','Tap the heart on a product and it will be waiting for you here.')} href="/products" action={t('اكتشف المنتجات','Explore products')}/>}</div>; }
 function CartPage() {
+  const { formatPrice } = useCurrency();
   const {cart,setQty,t}=useStore(); const lines=products.filter(p=>cart[p.id]); const total=lines.reduce((sum,p)=>sum+p.salePriceKwd*cart[p.id],0); const installment=total/4;
   return <div className="page-enter max-w-[1280px] mx-auto px-4 sm:px-7 lg:px-12 py-10 sm:py-14"><PageHeading eyebrow={t('خطوة أقرب','ALMOST YOURS')} title={t('حقيبتك','Your bag')} subtitle={t('مشترياتك المختارة، كلها في مكان واحد.','Your considered picks, all in one place.')} />
     {!lines.length?<EmptyState title={t('حقيبتك فارغة حالياً','Your bag is having a quiet moment')} body={t('اكتشف شيئاً جديداً وأضفه إلى حقيبتك.','Find something you love and add it to your bag.')} href="/products" action={t('ابدأ التسوق','Start exploring')}/>:<div className="grid lg:grid-cols-[1fr_360px] gap-8 items-start"><div className="grid gap-3">{lines.map(p=><article key={p.id} data-testid={`row-cart-${p.id}`} className="bg-white rounded-2xl border border-[#e6ebf2] p-4 flex gap-4"><Link href={`/products/${p.id}`} className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-[#f0f3f8] shrink-0"><img src={p.image} alt={t(p.arName,p.name)} className="w-full h-full object-cover mix-blend-multiply"/></Link><div className="flex-1 flex flex-col sm:flex-row justify-between gap-3"><div><div className="text-[10px] uppercase tracking-widest text-[#8c96a5]">{t(p.arCategory,p.category)}</div><Link href={`/products/${p.id}`} className="block mt-1 font-bold text-sm sm:text-base">{t(p.arName,p.name)}</Link><div className="font-bold mt-3">{formatPrice(p.salePriceKwd)}</div></div><div className="flex items-end sm:items-center justify-between sm:flex-col sm:justify-between"><div className="flex items-center border border-[#e2e7ee] rounded-lg h-9"><button onClick={()=>setQty(p.id,cart[p.id]-1)} aria-label="Decrease quantity" data-testid={`button-cart-minus-${p.id}`} className="w-8 grid place-items-center"><Minus size={13}/></button><span className="w-7 text-center text-xs font-bold" data-testid={`text-cart-quantity-${p.id}`}>{cart[p.id]}</span><button onClick={()=>setQty(p.id,cart[p.id]+1)} aria-label="Increase quantity" data-testid={`button-cart-plus-${p.id}`} className="w-8 grid place-items-center"><Plus size={13}/></button></div><button onClick={()=>setQty(p.id,0)} data-testid={`button-remove-${p.id}`} className="text-[#99a3b1] hover:text-red-500 flex items-center gap-1 text-xs"><Trash2 size={14}/>{t('إزالة','Remove')}</button></div></div></article>)}</div>
@@ -353,6 +360,7 @@ function CartPage() {
   </div>;
 }
 function CheckoutPage() {
+  const { formatPrice } = useCurrency();
   const touched=useRef({name:false,email:false});
   useEffect(() => {
     const markUserEdited = (event: Event) => {

@@ -7,6 +7,7 @@ import { ArrowUp, Bot, Check, ChevronDown, RotateCcw, Send, ShieldAlert, Sparkle
 import { products } from '@/data/catalog';
 import { useStore } from '@/App';
 import './ShoppingAssistant.css';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 type ChatMessage = {
   role: 'user' | 'assistant';
@@ -28,6 +29,7 @@ function serverError(error: unknown, fallback: string) {
 }
 
 export function ShoppingAssistant() {
+  const { formatPrice, currency } = useCurrency();
   const { lang, darkMode, t } = useStore();
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
@@ -90,6 +92,7 @@ export function ShoppingAssistant() {
       const result = await mutation.mutateAsync({
         data: {
           language: lang,
+          currency,
           ...(request.productId ? { productId: request.productId } : {}),
           messages: request.messages,
         },
@@ -146,7 +149,7 @@ export function ShoppingAssistant() {
 
   const suggestions = isArabic
     ? ['أبغى أفضل خيار بسعر مناسب', 'ما الفرق بين آيفون وسامسونج؟']
-    : ['Show me a great option under 100 KWD', 'What should I look for in a new phone?'];
+    : [`Show me a great option under ${currency === 'USD' ? '300 USD' : '100 KWD'}`, 'What should I look for in a new phone?'];
 
   return (
     <div className={`zora-assistant ${darkMode ? 'is-dark' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
@@ -231,7 +234,7 @@ export function ShoppingAssistant() {
                               <img src={product.image} alt="" loading="lazy" />
                               <span className="zora-assistant__product-copy">
                                 <span>{t(product.arName, product.name)}</span>
-                                <strong>{product.salePriceKwd.toFixed(3)} {t('د.ك', 'KWD')}</strong>
+                                <strong>{formatPrice(product.salePriceKwd)}</strong>
                               </span>
                               <ArrowUp size={13} aria-hidden="true" />
                             </Link>

@@ -5,10 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatInputCurrency } from './chatInputCurrency';
 import type { ChatInputLanguage } from './chatInputLanguage';
 import type { ChatMessage } from './chatMessage';
 
 export interface ChatInput {
+  currency?: ChatInputCurrency;
   language: ChatInputLanguage;
   /** @maxLength 80 */
   productId?: string;

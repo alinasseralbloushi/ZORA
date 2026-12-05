@@ -9,6 +9,23 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Latest reference rate from Kuwaiti dinar to US dollar
+ */
+export const getExchangeRateResponseRateExclusiveMin = 0;
+
+export const getExchangeRateResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetExchangeRateResponse = zod.object({
+  "base": zod.enum(['KWD']),
+  "quote": zod.enum(['USD']),
+  "rate": zod.number().gt(getExchangeRateResponseRateExclusiveMin),
+  "date": zod.string().regex(getExchangeRateResponseDateRegExp),
+  "source": zod.enum(['Frankfurter'])
+})
+
+
+/**
  * @summary Ask the ZORA product assistant
  */
 export const sendChatMessageBodyProductIdMax = 80;
@@ -20,6 +37,7 @@ export const sendChatMessageBodyMessagesMax = 10;
 
 
 export const SendChatMessageBody = zod.object({
+  "currency": zod.enum(['KWD', 'USD']).optional(),
   "language": zod.enum(['ar', 'en']),
   "productId": zod.string().max(sendChatMessageBodyProductIdMax).optional(),
   "messages": zod.array(zod.object({

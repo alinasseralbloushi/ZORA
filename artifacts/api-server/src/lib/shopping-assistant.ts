@@ -1,5 +1,6 @@
 import { products } from "@workspace/catalog";
 import { SendChatMessageResponse, type ChatInput } from "@workspace/api-zod";
+import { getExchangeRate } from "./exchange-rate";
 
 export class AssistantError extends Error {
   constructor(public status: 429 | 502 | 503, public kind: "limit" | "unavailable" | "invalid") {
@@ -7,17 +8,26 @@ export class AssistantError extends Error {
   }
 }
 
-const catalog = products.map(({ image: _image, badge: _badge, ...product }) => product);
 const knownIds = new Set(products.map(product => product.id));
 
 export async function askShoppingAssistant(input: ChatInput) {
   const key = process.env.zora;
   if (!key) throw new AssistantError(503, "unavailable");
+  const usd = input.currency === "USD";
+  const exchange = usd ? await getExchangeRate() : undefined;
+  const catalog = products.map(({ image: _image, badge: _badge, ...product }) => ({
+    ...product,
+    ...(exchange ? { salePriceUsd: Number((product.salePriceKwd * exchange.rate).toFixed(2)), originalPriceUsd: Number((product.originalPriceKwd * exchange.rate).toFixed(2)) } : {}),
+  }));
 
   const system = `You are ZORA's helpful electronics shopping assistant.
 Reply in ${input.language === "ar" ? "friendly clear Kuwaiti Arabic" : "English"}.
 Your only source for products, prices, discounts and specifications is the trusted catalog below.
-Prices are Kuwaiti dinars (KWD); use exactly three decimal places. Never invent stock, delivery dates,
+${exchange ? `Display preference: USD, two decimals. Use supplied salePriceUsd/originalPriceUsd values.
+Reference conversion: 1 KWD = ${exchange.rate} USD, dated ${exchange.date}, Frankfurter.
+These are approximate reference prices only. If a customer explicitly specifies a KWD budget, compare against salePriceKwd.
+Otherwise assume budgets use USD. Do not mix currencies.` : "Prices and unspecified budgets are Kuwaiti dinars (KWD); use exactly three decimal places."}
+Never invent stock, delivery dates,
 warranties, extra specs, compatibility or promotions. Say when a detail is not provided.
 Recommend only catalog products within the customer's budget and needs. Ask a short clarifying question
 if their needs or budget are unclear. If no item fits, say so; never pretend an over-budget item fits.
