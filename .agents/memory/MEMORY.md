@@ -1,2 +1,3 @@
 - [ZORA visual constraints](zora-visual-constraints.md) — preserve product appearance when changing themes; keep one cohesive responsive design.
 - [Clerk SDK compatibility](clerk-sdk-compatibility.md) — update SDKs before adapting canonical auth wiring when imports appear unavailable.
+- [ZORA assistant scope](zora-assistant-scope.md) — customer product guidance via OpenRouter must use free inference only, with no paid fallback.

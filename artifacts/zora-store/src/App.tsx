@@ -12,6 +12,7 @@ import { Link, Redirect, Route, Switch, useLocation, useParams, Router as Wouter
 import { categories, products, type Product } from '@/data/catalog';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
 import { AccountProfile, AuthPage, CheckoutAccountChoice, CheckoutIdentity } from '@/components/auth/AuthComponents';
+import { ShoppingAssistant } from '@/components/ShoppingAssistant';
 
 type Lang = 'ar' | 'en';
 type Cart = Record<string, number>;
@@ -186,6 +187,7 @@ function ShopShell({ children }: { children: ReactNode }) {
     </header>
     <main ref={revealRoot}>{children}</main>
     <Footer />
+    <ShoppingAssistant />
   </div>;
 }
 

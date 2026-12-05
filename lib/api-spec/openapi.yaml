@@ -11,6 +11,48 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Ask the ZORA product assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: Assistant answer grounded in the store catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatAnswer"
+        "400":
+          description: Invalid message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "429":
+          description: Free usage limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "502":
+          description: Provider returned an invalid answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "503":
+          description: Assistant temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +68,52 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ChatInput:
+      type: object
+      required: [messages, language]
+      properties:
+        language:
+          type: string
+          enum: [ar, en]
+        productId:
+          type: string
+          maxLength: 80
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    ChatAnswer:
+      type: object
+      required: [reply, productIds]
+      properties:
+        reply:
+          type: string
+          minLength: 1
+          maxLength: 6000
+        productIds:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+    ChatError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
     HealthStatus:
       type: object
       properties:
