@@ -40,6 +40,7 @@ export function ShoppingAssistant() {
   const wasOpen = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
+  const requestInFlight = useRef(false);
   const form = useForm<ChatForm>({ defaultValues: { message: '' } });
   const mutation = useSendChatMessage({ mutation: { retry: false } });
   const currentProduct = useMemo(() => {
@@ -86,7 +87,9 @@ export function ShoppingAssistant() {
     'We could not send that just now. Please try again.',
   );
 
-  const submitRequest = async (request: PendingRequest, isRetry = false) => {
+  const submitRequest = async (request: PendingRequest) => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setErrorText('');
     try {
       const result = await mutation.mutateAsync({
@@ -106,13 +109,13 @@ export function ShoppingAssistant() {
       setRetryRequest(request);
       setErrorText(serverError(error, fallbackError));
     } finally {
-      if (!isRetry) form.reset({ message: '' });
+      requestInFlight.current = false;
     }
   };
 
   const sendMessage = async (values: ChatForm) => {
     const content = values.message.trim().slice(0, MAX_MESSAGE_LENGTH);
-    if (!content || mutation.isPending) return;
+    if (!content || mutation.isPending || requestInFlight.current) return;
     const conversation: ApiMessage[] = [
       ...messages.map(({ role, content: messageContent }) => ({
         role,
@@ -123,6 +126,7 @@ export function ShoppingAssistant() {
     const request = { messages: conversation, productId: productContextId };
     setMessages((previous) => [...previous, { role: 'user', content }]);
     setRetryRequest(null);
+    form.reset({ message: '' });
     await submitRequest(request);
   };
 
@@ -167,7 +171,7 @@ export function ShoppingAssistant() {
               <span className="zora-assistant__mark" aria-hidden="true"><Sparkles size={17} /></span>
               <div>
                 <div className="zora-assistant__title">{t('خلّنا نختار سوا', 'Let’s find your fit')}</div>
-                <div className="zora-assistant__availability"><span />{t('مساعد زورا · متاح الآن', 'ZORA assistant · here to help')}</div>
+                <div className="zora-assistant__availability" role="status" data-testid="status-assistant-auto-update"><span />{mutation.isPending ? t('جاري تحديث الرد…', 'Updating your reply…') : t('الردود تتحدث تلقائياً', 'Replies update automatically')}</div>
               </div>
             </div>
             <div className="zora-assistant__tools">
@@ -256,7 +260,7 @@ export function ShoppingAssistant() {
               <div className="zora-assistant__error" role="alert" data-testid="status-assistant-error">
                 <span>{errorText}</span>
                 {retryRequest && (
-                  <button type="button" onClick={() => void submitRequest(retryRequest, true)} disabled={mutation.isPending} data-testid="button-assistant-retry">
+                  <button type="button" onClick={() => void submitRequest(retryRequest)} disabled={mutation.isPending} data-testid="button-assistant-retry">
                     <RotateCcw size={13} />{t('إعادة المحاولة', 'Try again')}
                   </button>
                 )}
@@ -266,7 +270,11 @@ export function ShoppingAssistant() {
 
           <div className="zora-assistant__composer-wrap">
             <Form {...form}>
-            <form className="zora-assistant__composer" onSubmit={form.handleSubmit(sendMessage)}>
+            <form className="zora-assistant__composer" onSubmit={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              void form.handleSubmit(sendMessage)();
+            }}>
               <textarea
                 {...form.register('message')}
                 ref={(element) => {
@@ -278,10 +286,11 @@ export function ShoppingAssistant() {
                 placeholder={t('اكتب سؤالك هنا...', 'Ask anything about your next device…')}
                 aria-label={t('رسالتك لمساعد زورا', 'Your message to ZORA')}
                 aria-describedby="zora-assistant-disclosure"
-                disabled={mutation.isPending}
+                readOnly={mutation.isPending}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
+                    event.stopPropagation();
                     void form.handleSubmit(sendMessage)();
                   }
                 }}
@@ -289,7 +298,8 @@ export function ShoppingAssistant() {
               />
               <button
                 className="zora-assistant__send"
-                type="submit"
+                type="button"
+                onClick={() => void form.handleSubmit(sendMessage)()}
                 disabled={mutation.isPending || !form.watch('message')?.trim()}
                 aria-label={mutation.isPending ? t('جاري الإرسال', 'Sending') : t('إرسال الرسالة', 'Send message')}
                 data-testid="button-assistant-send"
