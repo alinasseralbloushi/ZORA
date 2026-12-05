@@ -5,6 +5,74 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ExchangeAnalysisInputFrom = typeof ExchangeAnalysisInputFrom[keyof typeof ExchangeAnalysisInputFrom];
+
+
+export const ExchangeAnalysisInputFrom = {
+  KWD: 'KWD',
+  USD: 'USD',
+} as const;
+
+export type ExchangeAnalysisInputLanguage = typeof ExchangeAnalysisInputLanguage[keyof typeof ExchangeAnalysisInputLanguage];
+
+
+export const ExchangeAnalysisInputLanguage = {
+  ar: 'ar',
+  en: 'en',
+} as const;
+
+export interface ExchangeAnalysisInput {
+  /**
+     * @maximum 100000000
+     * @exclusiveMinimum 0
+     */
+  amount: number;
+  from: ExchangeAnalysisInputFrom;
+  language: ExchangeAnalysisInputLanguage;
+}
+
+export type ExchangeAnalysisFrom = typeof ExchangeAnalysisFrom[keyof typeof ExchangeAnalysisFrom];
+
+
+export const ExchangeAnalysisFrom = {
+  KWD: 'KWD',
+  USD: 'USD',
+} as const;
+
+export type ExchangeAnalysisTo = typeof ExchangeAnalysisTo[keyof typeof ExchangeAnalysisTo];
+
+
+export const ExchangeAnalysisTo = {
+  KWD: 'KWD',
+  USD: 'USD',
+} as const;
+
+export type ExchangeAnalysisSource = typeof ExchangeAnalysisSource[keyof typeof ExchangeAnalysisSource];
+
+
+export const ExchangeAnalysisSource = {
+  Frankfurter: 'Frankfurter',
+} as const;
+
+export interface ExchangeAnalysis {
+  /** @exclusiveMinimum 0 */
+  originalAmount: number;
+  from: ExchangeAnalysisFrom;
+  to: ExchangeAnalysisTo;
+  /** @exclusiveMinimum 0 */
+  rate: number;
+  /** @minimum 0 */
+  convertedAmount: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  source: ExchangeAnalysisSource;
+  /**
+     * @minLength 1
+     * @maxLength 2500
+     */
+  explanation: string;
+}
+
 export type ExchangeRateBase = typeof ExchangeRateBase[keyof typeof ExchangeRateBase];
 
 

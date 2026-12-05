@@ -11,6 +11,48 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /exchange-analysis:
+    post:
+      operationId: analyzeExchange
+      tags: [currency]
+      summary: Explain a conversion using a server-verified Frankfurter rate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeAnalysisInput"
+      responses:
+        "200":
+          description: Verified conversion with an AI explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeAnalysis"
+        "400":
+          description: Invalid amount or currency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "429":
+          description: Free AI usage limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "502":
+          description: AI returned an ungrounded explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
+        "503":
+          description: Currency or AI provider unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatError"
   /exchange-rate:
     get:
       operationId: getExchangeRate
@@ -86,6 +128,49 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    ExchangeAnalysisInput:
+      type: object
+      required: [amount, from, language]
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 100000000
+        from:
+          type: string
+          enum: [KWD, USD]
+        language:
+          type: string
+          enum: [ar, en]
+    ExchangeAnalysis:
+      type: object
+      required: [originalAmount, from, to, rate, convertedAmount, date, source, explanation]
+      properties:
+        originalAmount:
+          type: number
+          exclusiveMinimum: 0
+        from:
+          type: string
+          enum: [KWD, USD]
+        to:
+          type: string
+          enum: [KWD, USD]
+        rate:
+          type: number
+          exclusiveMinimum: 0
+        convertedAmount:
+          type: number
+          minimum: 0
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          type: string
+          enum: [Frankfurter]
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 2500
     ExchangeRate:
       type: object
       required: [base, quote, rate, date, source]

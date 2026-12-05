@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { getGetExchangeRateQueryKey, useGetExchangeRate } from '@workspace/api-client-react';
 import { LoaderCircle } from 'lucide-react';
 import { displayPrice, type Currency } from '@/lib/money';
+import { CurrencyAnalysis } from './CurrencyAnalysis';
 import './CurrencyToolbar.css';
 
 type CurrencyState = {
@@ -65,6 +66,7 @@ export function CurrencyToolbar() {
         {error && <><span>{rate ? ar ? 'تعذر التحديث؛ يظهر آخر سعر متاح' : 'Update failed; last available rate shown' : ''}</span>
           <button type="button" onClick={retry} disabled={loading} data-testid="button-retry-exchange-rate">{ar ? 'إعادة المحاولة' : 'Retry'}</button></>}
       </div>
+      <CurrencyAnalysis lang={lang}/>
     </div>
   </div>;
 }

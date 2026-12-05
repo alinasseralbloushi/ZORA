@@ -481,7 +481,7 @@
   .hero-phone, .hero-offer, .hero-dot { animation: none; transition: none; }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .zora-header-inner { padding-inline: 12px; }
   .zora-header-row { gap: 2px; }
   .zora-header-actions { flex: 0 0 auto; gap: 0; }

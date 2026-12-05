@@ -28,6 +28,8 @@ import type {
   ChatAnswer,
   ChatError,
   ChatInput,
+  ExchangeAnalysis,
+  ExchangeAnalysisInput,
   ExchangeRate,
   HealthStatus
 } from './api.schemas';
@@ -58,6 +60,94 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getAnalyzeExchangeUrl = () => {
+
+
+
+
+  return `/api/exchange-analysis`
+}
+
+/**
+ * @summary Explain a conversion using a server-verified Frankfurter rate
+ */
+export const analyzeExchange = async (exchangeAnalysisInput: ExchangeAnalysisInput, options?: Parameters<typeof customFetch>[1]): Promise<ExchangeAnalysis> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ExchangeAnalysis>(getAnalyzeExchangeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(exchangeAnalysisInput)
+  }
+);}
+
+
+
+
+
+export const getAnalyzeExchangeMutationKey = () => ['analyzeExchange'] as const;
+
+export const getAnalyzeExchangeMutationOptions = <TError = ErrorType<ChatError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeExchange>>, TError,AnalyzeExchangeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeExchange>>, TError,AnalyzeExchangeMutationVariables, TContext> => {
+
+const mutationKey = getAnalyzeExchangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeExchange>>, AnalyzeExchangeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeExchange(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeExchangeMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeExchange>>>
+    export type AnalyzeExchangeMutationBody = BodyType<ExchangeAnalysisInput>
+    export type AnalyzeExchangeMutationError = ErrorType<ChatError>
+    export type AnalyzeExchangeMutationVariables = {data: BodyType<ExchangeAnalysisInput>}
+
+    /**
+ * @summary Explain a conversion using a server-verified Frankfurter rate
+ */
+export const useAnalyzeExchange = <TError = ErrorType<ChatError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeExchange>>, TError,AnalyzeExchangeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeExchange>>,
+        TError,
+        AnalyzeExchangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnalyzeExchangeMutationOptions(options), queryClient);
+    }
 
 export const getGetExchangeRateUrl = () => {
 

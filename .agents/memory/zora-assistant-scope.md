@@ -14,3 +14,15 @@ Update the chat automatically after each question, rather than reloading the who
 **Why:** When asked to distinguish stopping refresh, automatic chat updates, and full-page refresh, the user explicitly chose automatic chat updates.
 
 **How to apply:** Keep the conversation visible and append incoming replies in place. Do not interpret requests for chat refresh as permission to reload the storefront.
+
+Currency explanations are an approved AI use alongside Apple product guidance. Ground them in real exchange API results, never fabricated rates or mock customer-facing replies.
+
+**Why:** The user explicitly requested currency analysis through the existing OpenRouter integration while preserving ZORA's design.
+
+**How to apply:** Keep the free-only constraint and server-side credentials for both AI uses. Explain source dates and reference-rate limitations.
+
+Free OpenRouter routing can select reasoning models that return no visible answer when a small output limit is consumed by reasoning.
+
+**Why:** Live currency-analysis checks received successful upstream responses with null message content under a short token allowance.
+
+**How to apply:** Disable optional reasoning for short explanations and allow enough output tokens; still reject empty or unverified output rather than substituting a fabricated answer.

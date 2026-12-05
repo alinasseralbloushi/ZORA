@@ -9,6 +9,43 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Explain a conversion using a server-verified Frankfurter rate
+ */
+export const analyzeExchangeBodyAmountExclusiveMin = 0;
+export const analyzeExchangeBodyAmountMax = 100000000;
+
+
+
+export const AnalyzeExchangeBody = zod.object({
+  "amount": zod.number().gt(analyzeExchangeBodyAmountExclusiveMin).max(analyzeExchangeBodyAmountMax),
+  "from": zod.enum(['KWD', 'USD']),
+  "language": zod.enum(['ar', 'en'])
+})
+
+export const analyzeExchangeResponseOriginalAmountExclusiveMin = 0;
+
+export const analyzeExchangeResponseRateExclusiveMin = 0;
+
+export const analyzeExchangeResponseConvertedAmountMin = 0;
+
+export const analyzeExchangeResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const analyzeExchangeResponseExplanationMax = 2500;
+
+
+
+export const AnalyzeExchangeResponse = zod.object({
+  "originalAmount": zod.number().gt(analyzeExchangeResponseOriginalAmountExclusiveMin),
+  "from": zod.enum(['KWD', 'USD']),
+  "to": zod.enum(['KWD', 'USD']),
+  "rate": zod.number().gt(analyzeExchangeResponseRateExclusiveMin),
+  "convertedAmount": zod.number().min(analyzeExchangeResponseConvertedAmountMin),
+  "date": zod.string().regex(analyzeExchangeResponseDateRegExp),
+  "source": zod.enum(['Frankfurter']),
+  "explanation": zod.string().min(1).max(analyzeExchangeResponseExplanationMax)
+})
+
+
+/**
  * @summary Latest reference rate from Kuwaiti dinar to US dollar
  */
 export const getExchangeRateResponseRateExclusiveMin = 0;

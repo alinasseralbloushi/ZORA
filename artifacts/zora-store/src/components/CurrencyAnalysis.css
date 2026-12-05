@@ -1,0 +1,27 @@
+.zora-fx-analysis { width: 100%; border-top: 1px solid #d2e5d8; padding-top: 8px; }
+.zora-fx-analysis summary { display: flex; align-items: center; gap: 7px; width: fit-content; padding: 4px 0; cursor: pointer; font-weight: 700; color: #2563eb; list-style: none; }
+.zora-fx-analysis summary::-webkit-details-marker { display: none; }
+.zora-fx-analysis summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; border-radius: 4px; }
+.zora-fx-analysis__panel { max-width: 800px; padding-top: 9px; line-height: 1.8; }
+.zora-fx-analysis__panel p { margin: 0; }
+.zora-fx-analysis__form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-block: 12px; }
+.zora-fx-analysis__form label { display: grid; gap: 4px; flex: 1 1 140px; min-width: 0; font-weight: 600; }
+.zora-fx-analysis__form input, .zora-fx-analysis__form select { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #8bac9a; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+.zora-fx-analysis__form input:focus, .zora-fx-analysis__form select:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
+.zora-fx-analysis__form button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 9px 15px; border: 0; border-radius: 8px; color: #fff; background: #2563eb; font: inherit; font-weight: 700; cursor: pointer; }
+.zora-fx-analysis button:disabled { opacity: .65; cursor: wait; }
+.zora-fx-analysis__loading { display: flex; align-items: center; gap: 8px; padding: 12px 0; color: #1d4ed8; }
+.zora-fx-analysis__error { border: 1px solid #e8c7bc; border-radius: 9px; padding: 12px; background: #fff8f4; color: #8a3427; }
+.zora-fx-analysis__error button { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font: inherit; font-weight: 700; color: #1d4ed8; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.zora-fx-analysis__result { display: grid; gap: 8px; border: 1px solid #d2e5d8; border-radius: 10px; padding: 14px; background: #fff; color: #172033; overflow-wrap: anywhere; }
+.zora-fx-analysis__result strong { font-size: 15px; text-align: start; }
+.zora-fx-analysis__result > span { text-align: start; color: #2563eb; }
+.zora-fx-analysis__explanation { white-space: pre-wrap; font-size: 13px; line-height: 1.9; }
+.zora-fx-analysis__result small { color: #647084; }
+.dark-theme .zora-fx-analysis { border-color: #3c5d4b; }
+.dark-theme .zora-fx-analysis summary, .dark-theme .zora-fx-analysis__loading, .dark-theme .zora-fx-analysis__result > span { color: #a4c8ff; }
+.dark-theme .zora-fx-analysis__form input, .dark-theme .zora-fx-analysis__form select, .dark-theme .zora-fx-analysis__result { background: #202c3e; color: #e8edf5; border-color: #648873; }
+.dark-theme .zora-fx-analysis__result small { color: #bac5d5; }
+.dark-theme .zora-fx-analysis__error { background: #382b29; color: #f7c8bc; border-color: #805747; }
+.dark-theme .zora-fx-analysis__error button { color: #a4c8ff; }
+@media (max-width: 480px) { .zora-fx-analysis__form label { flex-basis: calc(50% - 5px); } .zora-fx-analysis__form button { width: 100%; } .zora-fx-analysis__result { padding: 12px; } }
