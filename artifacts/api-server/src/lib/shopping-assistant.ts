@@ -15,12 +15,14 @@ export async function askShoppingAssistant(input: ChatInput) {
   if (!key) throw new AssistantError(503, "unavailable");
   const usd = input.currency === "USD";
   const exchange = usd ? await getExchangeRate() : undefined;
-  const catalog = products.map(({ image: _image, badge: _badge, ...product }) => ({
+  const catalog = products.map(({ image: _image, imageFit: _imageFit, sourceUrl: _sourceUrl, badge: _badge, ...product }) => ({
     ...product,
     ...(exchange ? { salePriceUsd: Number((product.salePriceKwd * exchange.rate).toFixed(2)), originalPriceUsd: Number((product.originalPriceKwd * exchange.rate).toFixed(2)) } : {}),
   }));
 
-  const system = `You are ZORA's helpful electronics shopping assistant.
+  const system = `You are ZORA's helpful Apple-products-only shopping assistant.
+ZORA sells only Apple products. Never recommend other brands.
+For estimatedPrice products, explain that the price is an illustrative starting estimate, not a confirmed Kuwait retail offer.
 Reply in ${input.language === "ar" ? "friendly clear Kuwaiti Arabic" : "English"}.
 Your only source for products, prices, discounts and specifications is the trusted catalog below.
 ${exchange ? `Display preference: USD, two decimals. Use supplied salePriceUsd/originalPriceUsd values.

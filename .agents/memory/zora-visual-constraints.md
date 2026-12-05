@@ -14,3 +14,9 @@ Use technology blue with calm green supporting accents in ZORA's visual identity
 **Why:** The user requested blue that conveys technology and a calm green.
 
 **How to apply:** Keep the palette coherent in both light and dark modes, with clear text contrast and unchanged product imagery.
+
+ZORA is for Apple products only. Feature iPhone Duo in the homepage hero, and include Apple Watch and Apple headphones.
+
+**Why:** The user said: "خل الموقع بس حق منتجات ابل" and requested iPhone Duo in the hero.
+
+**How to apply:** Keep catalog additions, categories, promotions, and shopping-assistant recommendations limited to Apple products. Use matching official Apple images.
