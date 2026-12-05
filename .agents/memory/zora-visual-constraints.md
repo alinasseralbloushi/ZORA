@@ -20,3 +20,9 @@ ZORA is for Apple products only. Feature iPhone Duo in the homepage hero, and in
 **Why:** The user said: "خل الموقع بس حق منتجات ابل" and requested iPhone Duo in the hero.
 
 **How to apply:** Keep catalog additions, categories, promotions, and shopping-assistant recommendations limited to Apple products. Use matching official Apple images.
+
+Use Apple Kuwait's website as the homepage hero reference, with a large, clear official iPhone Duo photograph.
+
+**Why:** The user linked `https://www.apple.com/kw-ar/` and said: "نفس جذي" and "شاشه الهيرو ايفون ديو حط صوره واضحه نفس صوره ابل".
+
+**How to apply:** Favor a clear product-focused presentation while retaining ZORA's identity and existing shopping features. Do not replace the product photo with an approximation or change its colors.

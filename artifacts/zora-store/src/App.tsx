@@ -256,39 +256,35 @@ function HomePage() {
   const setOffer = (step: number) => setOfferIndex(index => (index + step + heroOffers.length) % heroOffers.length);
   return <div className="page-enter">
     <section className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12 pt-5 sm:pt-8">
-      <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="hero-panel relative overflow-hidden bg-[#101827] text-white rounded-[24px] sm:rounded-[30px]">
-        <div className="absolute inset-0 soft-grid opacity-[.12]" /><div className="hero-orbit absolute rounded-full" />
-        <div className="hero-layout relative z-10 grid lg:grid-cols-[1.08fr_.92fr] items-center gap-2 lg:gap-6 p-6 sm:p-10 lg:p-14">
-          <div className="hero-copy max-w-[620px] py-2 sm:py-4">
-             <Eyebrow light>{t('زورا · عالم Apple', 'ZORA · THE WORLD OF APPLE')}</Eyebrow>
-             <h1 className="zora-display font-extrabold text-[40px] sm:text-[58px] lg:text-[68px] tracking-[-.06em] leading-[1.09] mt-5"><span dir="ltr" className="inline-block">iPhone Duo.</span><br/>{t('افتح عالماً جديداً.', 'Open up to more.')}</h1>
-             <p className="mt-4 max-w-[520px] text-slate-300 text-sm sm:text-base leading-7">{t('تعرّف على آيفون ديو القابل للطي، واكتشف ساعات أبل وسماعات AirPods وماك وآيباد. منتجات Apple فقط، باختيار زورا.', 'Meet the foldable iPhone Duo and explore Apple Watch, AirPods, Mac, and iPad. Only Apple products, selected by ZORA.')}</p>
-            <div className="flex flex-wrap gap-3 mt-6">
-               <Link href="/products/iphone-duo" data-testid="button-hero-shop" className="h-11 sm:h-12 px-5 sm:px-6 rounded-lg bg-[#2563eb] text-white font-bold text-sm flex items-center gap-2 hover:bg-[#3977f3] transition-colors">{t('اكتشف آيفون ديو','Explore iPhone Duo')}<ArrowUpRight size={16} /></Link>
-              <Link href="/deals" data-testid="button-hero-deals" className="h-11 sm:h-12 px-5 rounded-lg border border-white/25 text-white font-semibold text-sm flex items-center hover:bg-white/10 transition-colors">{t('اكتشف العروض','Explore Deals')}</Link>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 mt-6 text-[11px] sm:text-xs text-slate-300"><span className="flex gap-2 items-center"><ShieldCheck size={15} className="text-[#ffb547]" />{t('منتجات موثوقة','Trusted products')}</span><span className="flex gap-2 items-center"><Truck size={15} className="text-[#ffb547]" />{t('توصيل محلي','Local delivery')}</span></div>
+      <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="duo-hero">
+        <div className="duo-hero-copy">
+          <p className="duo-hero-eyebrow">{t('جديد · زورا', 'New at ZORA')}</p>
+          <h1 dir="ltr" className="zora-display duo-hero-title" data-testid="text-hero-title">iPhone Duo</h1>
+          <p className="duo-hero-sub">{t('مرحبتين.', 'Hello, twice.')}</p>
+          <div className="duo-hero-ctas">
+            <Link href="/products/iphone-duo" data-testid="button-hero-shop" className="duo-cta duo-cta-primary">{t('اكتشف آيفون ديو','Explore iPhone Duo')}</Link>
+            <Link href="/deals" data-testid="button-hero-deals" className="duo-cta duo-cta-ghost">{t('اكتشف العروض','Explore Deals')}</Link>
           </div>
-          <div className="hero-visual min-w-0" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPaused(false); }}>
-             <Link href="/products/iphone-duo" className="hero-phone-wrap" aria-label={t('اكتشف آيفون ديو', 'Explore iPhone Duo')}><img src="https://www.apple.com/v/iphone-duo/f/images/overview/product-viewer/foldable__iybtpzlhgj6u_large.jpg" alt={t('آيفون ديو القابل للطي من Apple','Apple iPhone Duo foldable design')} data-testid="img-hero-iphone-duo" className="hero-phone rounded-2xl" /></Link>
-            <div className="hero-offer" key={activeOffer.id}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0"><span className="text-[9px] sm:text-[10px] tracking-[.15em] uppercase text-[#aab6cb]">{t('عرض مختار','FEATURED OFFER')}</span><Link href={`/products/${activeOffer.id}`} className="block mt-1 text-sm sm:text-base font-bold leading-snug hover:text-[#ffcf85] transition-colors">{t(activeOffer.arName, activeOffer.name)}</Link></div>
-                <span className="shrink-0 px-2 py-1 rounded-md bg-[#ffb547] text-[#172033] text-[10px] font-extrabold">−{activeOffer.discountPercent}%</span>
-              </div>
-              <div className="flex items-baseline gap-2 mt-3"><strong className="text-lg sm:text-xl">{formatPrice(activeOffer.salePriceKwd, lang)}</strong><del className="text-xs text-[#9ba8bd]">{formatPrice(activeOffer.originalPriceKwd, lang)}</del></div>
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <Link href={`/products/${activeOffer.id}`} data-testid="button-hero-buy-now" className="hero-offer-buy inline-flex items-center gap-2 rounded-lg bg-white text-[#101827] px-3 py-2 text-xs font-extrabold hover:bg-[#ffcf85] transition-colors">{t('اشترِ الآن','Buy Now')}<ArrowUpRight size={14} /></Link>
-                <div className="flex items-center gap-1.5" aria-label={t('عروض مميزة','Featured offers')}>
-                  <button onClick={() => setAutoplayStopped(value => !value)} data-testid="button-hero-autoplay" aria-pressed={autoplayStopped} aria-label={t(autoplayStopped ? 'تشغيل العروض تلقائياً' : 'إيقاف العروض مؤقتاً', autoplayStopped ? 'Play offers automatically' : 'Pause offers')} className="w-8 h-8 grid place-items-center rounded-full border border-white/20 hover:bg-white/10"><span aria-hidden="true">{autoplayStopped ? '▶' : 'Ⅱ'}</span></button>
-                  <button onClick={() => setOffer(-1)} aria-label={t('العرض السابق','Previous offer')} className="w-8 h-8 grid place-items-center rounded-full border border-white/20 hover:bg-white/10"><ChevronLeft size={15} /></button>
-                  {heroOffers.slice(0,5).map((offer, i) => <button key={offer.id} onClick={() => setOfferIndex(i)} aria-label={t(`العرض ${i+1}`,`Offer ${i+1}`)} aria-current={i === offerIndex ? 'true' : undefined} className={`hero-dot ${i === offerIndex ? 'is-active' : ''}`} />)}
-                  <button onClick={() => setOffer(1)} aria-label={t('العرض التالي','Next offer')} className="w-8 h-8 grid place-items-center rounded-full border border-white/20 hover:bg-white/10"><ChevronLeft size={15} className="rotate-180" /></button>
-                </div>
-              </div>
+        </div>
+        <Link href="/products/iphone-duo" className="duo-hero-photo" aria-label={t('اكتشف آيفون ديو', 'Explore iPhone Duo')}>
+          <img src={`${import.meta.env.BASE_URL}images/iphone-duo-hero-official.jpg`} width={966} height={640} loading="eager" alt={t('آيفون ديو من Apple مفتوحاً بين يدين','Apple iPhone Duo held open in two hands')} data-testid="img-hero-iphone-duo" />
+        </Link>
+        <div className="duo-offer-bar" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setPaused(false); }}>
+          <div className="hero-offer flex flex-wrap items-center justify-between gap-3" key={activeOffer.id}>
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="shrink-0 px-2 py-1 rounded-md bg-[#ffb547] text-[#172033] text-[10px] font-extrabold">−{activeOffer.discountPercent}%</span>
+              <div className="min-w-0"><span className="block text-[10px] tracking-[.15em] uppercase text-[#6d7788]">{t('عرض مختار','FEATURED OFFER')}</span><Link href={`/products/${activeOffer.id}`} data-testid="link-hero-offer" className="block text-sm font-bold leading-snug hover:text-[#2563eb]">{t(activeOffer.arName, activeOffer.name)}</Link></div>
+              <div className="flex items-baseline gap-2 shrink-0"><strong className="text-base">{formatPrice(activeOffer.salePriceKwd, lang)}</strong><del className="text-xs text-[#9aa3b0]">{formatPrice(activeOffer.originalPriceKwd, lang)}</del></div>
+            </div>
+            <div className="flex items-center gap-1.5" aria-label={t('عروض مميزة','Featured offers')}>
+              <Link href={`/products/${activeOffer.id}`} data-testid="button-hero-buy-now" className="duo-cta duo-cta-primary duo-cta-sm">{t('اشترِ الآن','Buy Now')}</Link>
+              <button onClick={() => setAutoplayStopped(value => !value)} data-testid="button-hero-autoplay" aria-pressed={autoplayStopped} aria-label={t(autoplayStopped ? 'تشغيل العروض تلقائياً' : 'إيقاف العروض مؤقتاً', autoplayStopped ? 'Play offers automatically' : 'Pause offers')} className="duo-ctrl"><span aria-hidden="true">{autoplayStopped ? '▶' : 'Ⅱ'}</span></button>
+              <button onClick={() => setOffer(-1)} data-testid="button-hero-prev" aria-label={t('العرض السابق','Previous offer')} className="duo-ctrl"><ChevronLeft size={15} /></button>
+              {heroOffers.slice(0,5).map((offer, i) => <button key={offer.id} onClick={() => setOfferIndex(i)} aria-label={t(`العرض ${i+1}`,`Offer ${i+1}`)} aria-current={i === offerIndex ? 'true' : undefined} className={`hero-dot ${i === offerIndex ? 'is-active' : ''}`} />)}
+              <button onClick={() => setOffer(1)} data-testid="button-hero-next" aria-label={t('العرض التالي','Next offer')} className="duo-ctrl"><ChevronLeft size={15} className="rotate-180" /></button>
             </div>
           </div>
-        </div><div className="absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#ffb547] via-[#2563eb] to-transparent" />
+        </div>
       </div>
     </section>
     <section className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12 pt-16 sm:pt-20">

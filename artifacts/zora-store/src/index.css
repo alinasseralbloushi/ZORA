@@ -603,3 +603,36 @@
     inset: -1px;
   }
 }
+
+/* Apple-style iPhone Duo hero */
+.duo-hero { text-align: center; background: #fff; border-radius: 28px; padding: 44px 20px 20px; border: 1px solid #e8edf4; }
+.duo-hero-eyebrow { color: #b4560f; font-size: 13px; font-weight: 700; }
+.duo-hero-title { font-size: clamp(44px, 7vw, 80px); font-weight: 800; line-height: 1.05; color: #1d1d1f; margin-top: 6px; }
+.duo-hero-sub { font-size: clamp(20px, 2.6vw, 28px); color: #1d1d1f; margin-top: 6px; font-weight: 500; }
+.duo-hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+.duo-cta { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 14px; transition: background-color .2s ease, color .2s ease; }
+.duo-cta-primary { background: #2563eb; color: #fff; }
+.duo-cta-primary:hover { background: #1e54c9; }
+.duo-cta-ghost { color: #2563eb; border: 1px solid #2563eb; }
+.duo-cta-ghost:hover { background: #2563eb; color: #fff; }
+.duo-cta-sm { height: 34px; padding: 0 14px; font-size: 12px; }
+.duo-hero-photo { display: block; width: min(100%, 966px); margin: 28px auto 0; }
+.duo-hero-photo img { display: block; width: 100%; height: auto; object-fit: contain; animation: duo-in .7s ease both; }
+.duo-offer-bar { max-width: 966px; margin: 16px auto 0; text-align: start; }
+.duo-offer-bar .hero-offer { background: #f5f7fb; border: 1px solid #e8edf4; box-shadow: none; color: #172033; }
+.duo-ctrl { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; border: 1px solid #d6deea; color: #172033; }
+.duo-ctrl:hover { background: #edf3ff; }
+.duo-offer-bar .hero-dot { background: #c3cddc; }
+.duo-offer-bar .hero-dot.is-active { background: #2563eb; }
+@keyframes duo-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Photo keeps its original white background in both themes */
+.dark-theme .duo-hero { background: #fff; border-color: #344156; }
+.dark-theme .duo-hero .duo-hero-title, .dark-theme .duo-hero .duo-hero-sub { color: #1d1d1f; }
+.dark-theme .duo-offer-bar .hero-offer { background: #f5f7fb; }
+.dark-theme .duo-offer-bar [class*="text-[#"], .dark-theme .duo-offer-bar .hero-offer, .dark-theme .duo-ctrl { color: #172033; }
+@media (max-width: 639px) { .duo-hero { padding: 32px 12px 12px; border-radius: 20px; } .duo-hero-photo { margin-top: 20px; } }
+@media (max-width: 639px) {
+  .duo-offer-bar .hero-offer > div:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; }
+  .duo-offer-bar .hero-offer > div:first-child > div:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .duo-hero-photo img { animation: none; } .duo-cta { transition: none; } }
