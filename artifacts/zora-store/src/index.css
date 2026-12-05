@@ -481,6 +481,17 @@
   .hero-phone, .hero-offer, .hero-dot { animation: none; transition: none; }
 }
 
+@media (max-width: 360px) {
+  .zora-header-inner { padding-inline: 12px; }
+  .zora-header-row { gap: 2px; }
+  .zora-header-actions { flex: 0 0 auto; gap: 0; }
+  .zora-header-actions > button,
+  .zora-header-actions > a { width: 32px; min-width: 32px; height: 36px; }
+  .zora-header-actions > button[data-testid="button-language"] { padding-inline: 3px; }
+  .zora-brand { gap: 7px; }
+  .zora-header-row > button[data-testid="button-mobile-menu"] { padding: 6px; }
+}
+
 /**
  * Using the elevate system.
  * Automatic contrast adjustment.

@@ -1,12 +1,13 @@
 .zora-currency-bar { border-bottom: 1px solid #dce8e1; background: #edf5ef; color: #315d46; }
 .zora-currency-bar__inner { max-width: 1440px; margin-inline: auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; font-size: 11px; }
-.zora-currency-bar__control { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.zora-currency-bar__control { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; }
 .zora-currency-bar__control select { max-width: 210px; border: 1px solid #8bac9a; border-radius: 8px; background: #fff; color: #172033; padding: 6px 8px; font: inherit; cursor: pointer; }
 .zora-currency-bar__control select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.zora-currency-bar__info { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; line-height: 1.6; }
+.zora-currency-bar__info { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-width: 0; line-height: 1.6; }
 .zora-currency-bar__info button { color: #1d4ed8; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .zora-currency-bar__info button:disabled { opacity: .5; cursor: wait; }
 .dark-theme .zora-currency-bar { background: #20372d; color: #c2e5ce; border-color: #3c5d4b; }
 .dark-theme .zora-currency-bar__control select { background: #202c3e; color: #e8edf5; border-color: #648873; }
 .dark-theme .zora-currency-bar__info button { color: #a4c8ff; }
-@media (max-width: 640px) { .zora-currency-bar__inner { padding: 9px 16px; gap: 7px; } .zora-currency-bar__info { font-size: 10px; width: 100%; } }
+@media (max-width: 640px) { .zora-currency-bar__inner { padding: 9px 16px; gap: 7px; } .zora-currency-bar__control { width: 100%; justify-content: space-between; } .zora-currency-bar__control select { flex: 0 1 220px; min-width: 0; } .zora-currency-bar__info { font-size: 10px; width: 100%; } }
+@media (max-width: 360px) { .zora-currency-bar__inner { padding-inline: 12px; } .zora-currency-bar__control { gap: 6px; } .zora-currency-bar__control select { max-width: 220px; } }

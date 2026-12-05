@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { getGetExchangeRateQueryKey, useGetExchangeRate } from '@workspace/api-client-react';
+import { LoaderCircle } from 'lucide-react';
 import { displayPrice, type Currency } from '@/lib/money';
 import './CurrencyToolbar.css';
 
@@ -56,10 +57,11 @@ export function CurrencyToolbar() {
         </select>
       </label>
       <div className="zora-currency-bar__info" role="status" data-testid="status-exchange-rate">
-        {rate && date
+        {loading && !rate
+          ? <><LoaderCircle size={13} className="animate-spin" aria-hidden="true" />{ar ? 'جاري تحميل سعر الصرف؛ الأسعار بالدينار' : 'Loading exchange rate; prices are in KWD'}</>
+          : rate && date
           ? <><span dir="ltr">1 KWD ≈ {rate.toFixed(4)} USD</span><span>{ar ? 'مرجعي للعرض فقط' : 'Reference display only'} · Frankfurter · {date}</span></>
-          : <span>{loading ? ar ? 'جاري تحميل سعر الصرف؛ الأسعار بالدينار' : 'Loading exchange rate; prices are in KWD'
-            : ar ? 'تعذر تحويل الدولار حالياً؛ الأسعار بالدينار' : 'USD conversion unavailable; prices are in KWD'}</span>}
+          : <span>{ar ? 'تعذر تحويل الدولار حالياً؛ الأسعار بالدينار' : 'USD conversion unavailable; prices are in KWD'}</span>}
         {error && <><span>{rate ? ar ? 'تعذر التحديث؛ يظهر آخر سعر متاح' : 'Update failed; last available rate shown' : ''}</span>
           <button type="button" onClick={retry} disabled={loading} data-testid="button-retry-exchange-rate">{ar ? 'إعادة المحاولة' : 'Retry'}</button></>}
       </div>

@@ -161,16 +161,16 @@ function ShopShell({ children }: { children: ReactNode }) {
   return <div className={`zora-shell selection-blue text-[#172033] ${darkMode ? 'dark-theme' : ''}`}>
     <div className="bg-[#101827] text-white text-[11px] sm:text-xs tracking-wide text-center px-3 py-2 flex justify-center items-center gap-2" data-testid="text-announcement"><Sparkles size={13} className="text-[#ffb547]" />{t(`توصيل مجاني على الطلبات فوق ${formatPrice(25)} · تسوّق بثقة`, `Complimentary delivery on orders over ${formatPrice(25)} · Shop with confidence`)}<ArrowLeft size={13} className={lang === 'ar' ? '' : 'rotate-180'} /></div>
     <header className="sticky top-0 z-40 bg-[#f7f9fc]/95 backdrop-blur-xl border-b border-[#e8edf4]">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12">
-        <div className="h-[72px] flex items-center justify-between gap-3">
+      <div className="zora-header-inner mx-auto max-w-[1440px] px-4 sm:px-7 lg:px-12">
+        <div className="zora-header-row h-[72px] flex items-center justify-between gap-3">
           <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} data-testid="button-mobile-menu" className="lg:hidden p-2 rounded-lg hover:bg-[#edf1f7]">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
-          <Link href="/" data-testid="link-brand" className="flex items-center gap-2.5 shrink-0">
+          <Link href="/" data-testid="link-brand" className="zora-brand flex items-center gap-2.5 shrink-0">
             <span className="w-9 h-9 bg-[#101827] rounded-[12px] grid place-items-center text-white font-extrabold text-[15px] zora-display relative"><span className="absolute w-2 h-2 bg-[#ffb547] rounded-sm -top-1 -right-1" />Z</span><span className="leading-none"><span className="block text-[22px] tracking-[.2em] font-extrabold zora-display">ZORA</span><span className="block text-[8px] tracking-[.16em] mt-1 text-[#6d7788]">{t('إلكترونيات مختارة', 'CURATED ELECTRONICS')}</span></span>
           </Link>
           <nav className="hidden lg:flex items-center gap-7 lg:gap-9">
             {nav.map(item => <Link key={item.href} href={item.href} data-testid={`link-nav-${item.href.replace('/', '') || 'home'}`} className={`text-[13px] font-semibold transition-colors hover:text-[#2563eb] ${location === item.href ? 'text-[#2563eb]' : 'text-[#505c70]'}`}>{t(item.ar, item.en)}</Link>)}
           </nav>
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="zora-header-actions flex items-center gap-1 sm:gap-2">
             <form onSubmit={submitSearch} className={`hidden lg:flex items-center h-10 transition-all duration-300 ${searchOpen ? 'w-56 border border-[#dce3ed] bg-white' : 'w-10 border border-transparent'}`}><button type={searchOpen ? 'submit' : 'button'} onClick={() => !searchOpen && setSearchOpen(true)} aria-label={t('بحث', 'Search')} data-testid="button-search" className="shrink-0 p-2 text-[#566176]"><Search size={18} /></button>{searchOpen && <input autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder={t('ابحث عن منتج...', 'Search products...')} data-testid="input-search" className="w-full bg-transparent outline-none text-sm px-1" />}</form>
             <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} data-testid="button-language" aria-label="Switch language" className="h-10 min-w-10 px-2 rounded-lg hover:bg-[#edf1f7] text-xs font-bold">{lang === 'ar' ? 'EN' : 'عربي'}</button>
             <button onClick={toggleTheme} data-testid="button-theme" aria-label={t(darkMode ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن', darkMode ? 'Switch to light mode' : 'Switch to dark mode')} title={t(darkMode ? 'الوضع الفاتح' : 'الوضع الداكن', darkMode ? 'Light mode' : 'Dark mode')} className="w-10 h-10 grid place-items-center rounded-lg hover:bg-[#edf1f7]"><span className="sr-only">{t(darkMode ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن', darkMode ? 'Switch to light mode' : 'Switch to dark mode')}</span>{darkMode ? <Sun size={18} /> : <Moon size={18} />}</button>

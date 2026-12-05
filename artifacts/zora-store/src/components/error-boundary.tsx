@@ -4,6 +4,7 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from 'react';
+import { RotateCcw, ShieldAlert } from 'lucide-react';
 
 export interface ErrorFallbackProps {
   error: Error;
@@ -35,31 +36,36 @@ function toError(value: unknown): Error {
   }
 }
 
-function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
+function DefaultFallback({ resetError }: ErrorFallbackProps) {
+  let isArabic = false;
+  try {
+    isArabic = localStorage.getItem('zora-lang') !== 'en';
+  } catch {
+    // Use the default storefront language when browser storage is unavailable.
+  }
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
-      <div className="max-w-lg w-full text-center">
-        <h1 className="text-xl font-semibold text-gray-900">
-          Something went wrong
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f7f9fc] p-5 sm:p-8" dir={isArabic ? 'rtl' : 'ltr'}>
+      <section role="alert" className="w-full max-w-lg rounded-2xl border border-[#dfe7f1] bg-white p-6 text-center shadow-[0_16px_48px_rgba(23,32,51,.08)] sm:p-9">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#edf3ff] text-[#2563eb]">
+          <ShieldAlert size={23} aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-xl font-bold text-[#172033]">
+          {isArabic ? 'صار خلل بسيط' : 'Something went wrong'}
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          This part of the app hit an error. The rest of the app is still
-          running.
+        <p className="mt-2 text-sm leading-6 text-[#647084]">
+          {isArabic
+            ? 'ما قدرنا نعرض هالجزء حالياً. حاول مرة ثانية.'
+            : 'We could not load this part of the store. Please try again.'}
         </p>
-        {/* Dev only: messages can carry API responses and other internals. */}
-        {import.meta.env.DEV ? (
-          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-left text-xs text-gray-800">
-            {error.message || String(error)}
-          </pre>
-        ) : null}
         <button
           type="button"
           onClick={resetError}
-          className="mt-4 rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
+          className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1e54c9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2"
         >
-          Try again
+          <RotateCcw size={15} aria-hidden="true" />
+          {isArabic ? 'إعادة المحاولة' : 'Try again'}
         </button>
-      </div>
+      </section>
     </div>
   );
 }
