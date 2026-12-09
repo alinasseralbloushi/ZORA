@@ -1,19 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronLeft, CreditCard, Headphones, Heart, Menu, Minus, Moon, Plus, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Sun, Trash2, Truck, UserRound, X, Zap } from 'lucide-react';
-import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { arSA, enUS } from '@clerk/localizations';
-import { shadcn } from '@clerk/themes';
-import { Link, Redirect, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
+import type { User } from '@supabase/supabase-js';
+import { Link, Route, Switch, useLocation, useParams, Router as WouterRouter } from 'wouter';
 import { buildCategories, type Product } from '@/data/catalog';
 import { fetchSupabaseProducts } from '@/data/supabase-products';
 import { supabase } from '@/lib/supabase';
 import { useScrollReveal } from '@/hooks/use-scroll-reveal';
-import { AccountProfile, AuthPage, CheckoutAccountChoice, CheckoutIdentity } from '@/components/auth/AuthComponents';
+import { AccountProfile, AuthLoading, AuthPage, CheckoutAccountChoice, CheckoutIdentity, PasswordUpdatePage, WelcomePage } from '@/components/auth/AuthComponents';
 import { ShoppingAssistant } from '@/components/ShoppingAssistant';
 import { CurrencyProvider, CurrencyToolbar, useCurrency } from '@/components/CurrencyProvider';
 
@@ -34,15 +31,16 @@ type StoreState = {
   categories: ReturnType<typeof buildCategories>;
   productStatus: ProductStatus;
   retryProducts: () => void;
+  authUser: User | null;
+  authLoading: boolean;
+  guestMode: boolean;
+  continueAsGuest: () => void;
+  signOut: () => Promise<void>;
   t: (ar: string, en: string) => string;
 };
 const Store = createContext<StoreState | null>(null);
 export const useStore = () => { const value = useContext(Store); if (!value) throw new Error('Store context missing'); return value; };
 const queryClient = new QueryClient();
-
-const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
-if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
 
 function App() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('zora-lang') as Lang) || 'ar');
@@ -53,7 +51,50 @@ function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [productStatus, setProductStatus] = useState<ProductStatus>('loading');
   const [productsRetry, setProductsRetry] = useState(0);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [guestMode, setGuestMode] = useState(() => localStorage.getItem('zora-access-mode') === 'guest');
   const hasLoadedProducts = useRef(false);
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+    let active = true;
+    let receivedAuthEvent = false;
+    let previousUserId: string | null | undefined;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      receivedAuthEvent = true;
+      const user = session?.user ?? null;
+      const userId = user?.id ?? null;
+      if (previousUserId !== undefined && previousUserId !== userId) queryClient.clear();
+      previousUserId = userId;
+      setAuthUser(user);
+      setAuthLoading(false);
+      if (user) {
+        localStorage.removeItem('zora-access-mode');
+        setGuestMode(false);
+      }
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || receivedAuthEvent) return;
+      const user = data.session?.user ?? null;
+      previousUserId = user?.id ?? null;
+      setAuthUser(user);
+      setAuthLoading(false);
+      if (user) {
+        localStorage.removeItem('zora-access-mode');
+        setGuestMode(false);
+      }
+    }).catch(() => {
+      if (active) setAuthLoading(false);
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     let requestInProgress = false;
@@ -104,128 +145,43 @@ function App() {
   useEffect(() => { localStorage.setItem('zora-cart', JSON.stringify(cart)); }, [cart]);
   useEffect(() => { localStorage.setItem('zora-favorites', JSON.stringify(favorites)); }, [favorites]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
-  const value: StoreState = { lang, setLang: (next) => { localStorage.setItem('zora-lang', next); setLang(next); }, darkMode, toggleTheme: () => setDarkMode(old => { localStorage.setItem('zora-theme', old ? 'light' : 'dark'); return !old; }), cart, favorites, products, categories: buildCategories(products), productStatus, retryProducts: () => setProductsRetry(retry => retry + 1), setQty: (id, qty) => setCartState((old) => { const next = { ...old }; if (qty <= 0) delete next[id]; else next[id] = qty; return next; }), toggleFavorite: (id) => setFavorites((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]), addToCart: (id) => { setCartState((old) => ({ ...old, [id]: (old[id] || 0) + 1 })); setToast(lang === 'ar' ? 'أُضيف إلى حقيبتك' : 'Added to your bag'); }, t: (ar, en) => lang === 'ar' ? ar : en };
-  return <QueryClientProvider client={queryClient}><CurrencyProvider lang={lang}><TooltipProvider><Store.Provider value={value}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><ClerkProviderWithRoutes><Toaster />{toast && <div role="status" data-testid="status-cart-added" className="fixed bottom-5 z-[60] left-5 bg-[#101827] text-white px-5 py-3 rounded-xl shadow-xl flex gap-2 items-center page-enter"><Check size={17} className="text-[#ffb547]" />{toast}</div>}</ClerkProviderWithRoutes></WouterRouter></Store.Provider></TooltipProvider></CurrencyProvider></QueryClientProvider>;
+  const value: StoreState = { lang, setLang: (next) => { localStorage.setItem('zora-lang', next); setLang(next); }, darkMode, toggleTheme: () => setDarkMode(old => { localStorage.setItem('zora-theme', old ? 'light' : 'dark'); return !old; }), cart, favorites, products, categories: buildCategories(products), productStatus, retryProducts: () => setProductsRetry(retry => retry + 1), authUser, authLoading, guestMode, continueAsGuest: () => { localStorage.setItem('zora-access-mode', 'guest'); setGuestMode(true); }, signOut: async () => { if (!supabase) throw new Error('Account service is unavailable'); const { error } = await supabase.auth.signOut(); if (error) throw error; localStorage.removeItem('zora-access-mode'); setGuestMode(false); }, setQty: (id, qty) => setCartState((old) => { const next = { ...old }; if (qty <= 0) delete next[id]; else next[id] = qty; return next; }), toggleFavorite: (id) => setFavorites((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]), addToCart: (id) => { setCartState((old) => ({ ...old, [id]: (old[id] || 0) + 1 })); setToast(lang === 'ar' ? 'أُضيف إلى حقيبتك' : 'Added to your bag'); }, t: (ar, en) => lang === 'ar' ? ar : en };
+  return <QueryClientProvider client={queryClient}><CurrencyProvider lang={lang}><TooltipProvider><Store.Provider value={value}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><AppRoutes><Toaster />{toast && <div role="status" data-testid="status-cart-added" className="fixed bottom-5 z-[60] left-5 bg-[#101827] text-white px-5 py-3 rounded-xl shadow-xl flex gap-2 items-center page-enter"><Check size={17} className="text-[#ffb547]" />{toast}</div>}</AppRoutes></WouterRouter></Store.Provider></TooltipProvider></CurrencyProvider></QueryClientProvider>;
 }
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-function stripBase(path: string): string { return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path; }
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: 'clerk',
-  options: { logoPlacement: 'inside' as const, logoLinkUrl: basePath || '/', logoImageUrl: `${window.location.origin}${basePath}/logo.svg` },
-  variables: {
-    colorPrimary: '#2563eb', colorForeground: '#172033', colorMutedForeground: '#647084',
-    colorDanger: '#b94b3c', colorBackground: '#ffffff', colorInput: '#f8faff',
-    colorInputForeground: '#172033', colorNeutral: '#172033', fontFamily: 'DM Sans, Noto Sans Arabic, sans-serif', borderRadius: '0.875rem',
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden border border-[#e5eaf1] shadow-[0_20px_60px_rgba(16,24,39,.10)]',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#172033] font-extrabold tracking-tight',
-    headerSubtitle: 'text-[#647084]',
-    socialButtonsBlockButtonText: 'text-[#253149] font-semibold',
-    formFieldLabel: 'text-[#344158] font-bold',
-    footerActionLink: 'text-[#2563eb] font-bold',
-    footerActionText: 'text-[#647084]',
-    dividerText: 'text-[#718096]',
-    identityPreviewEditButton: 'text-[#2563eb] font-semibold',
-    formFieldSuccessText: 'text-[#28784b]',
-    alertText: 'text-[#9f382e]',
-    logoBox: 'mb-2',
-    logoImage: 'max-h-11',
-    socialButtonsBlockButton: 'border-[#dce3ed] bg-[#f8faff] hover:bg-[#edf3ff]',
-    formButtonPrimary: 'bg-[#2563eb] hover:bg-[#1e54c9] text-white font-bold shadow-none',
-    formFieldInput: 'border-[#bac6d8] bg-[#f8faff] text-[#172033] focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20',
-    footerAction: 'border-t border-[#e7ebf1]',
-    dividerLine: 'bg-[#e2e8f0]',
-    alert: 'border-[#f0c9c3] bg-[#fff8f6]',
-    otpCodeFieldInput: 'border-[#bac6d8] text-[#172033]',
-    formFieldRow: 'gap-2',
-    main: 'gap-5',
-  },
-};
-
-function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
-  const queryClient = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) queryClient.clear();
-      prevUserIdRef.current = userId;
-    });
-    return unsubscribe;
-  }, [addListener, queryClient]);
-  return null;
-}
-
-function ClerkProviderWithRoutes({ children }: { children: ReactNode }) {
-  const [, setLocation] = useLocation();
-  const { lang, darkMode } = useStore();
-  const appearance = useMemo(() => darkMode ? {
-    ...clerkAppearance,
-    variables: {
-      ...clerkAppearance.variables,
-      colorForeground: '#e8edf5', colorMutedForeground: '#b4c0d2',
-      colorBackground: '#1d2839', colorInput: '#202c3e', colorInputForeground: '#e8edf5', colorNeutral: '#e8edf5',
-    },
-    elements: {
-      ...clerkAppearance.elements,
-      cardBox: 'bg-[#1d2839] rounded-2xl w-[440px] max-w-full overflow-hidden border border-[#344156] shadow-[0_20px_60px_rgba(0,0,0,.24)]',
-      headerTitle: 'text-[#e8edf5] font-extrabold tracking-tight',
-      headerSubtitle: 'text-[#b4c0d2]',
-      socialButtonsBlockButtonText: 'text-[#e8edf5] font-semibold',
-      formFieldLabel: 'text-[#d7e0ed] font-bold',
-      footerActionText: 'text-[#b4c0d2]',
-      dividerText: 'text-[#b4c0d2]',
-      identityPreviewEditButton: 'text-[#83b0ff] font-semibold',
-      formFieldSuccessText: 'text-[#79c99a]',
-      socialButtonsBlockButton: 'border-[#3a4860] bg-[#202c3e] hover:bg-[#29374b]',
-      formFieldInput: 'border-[#8298bc] bg-[#202c3e] text-[#e8edf5] focus:border-[#83b0ff] focus:ring-2 focus:ring-[#83b0ff]/20',
-      dividerLine: 'bg-[#3a4860]',
-      otpCodeFieldInput: 'border-[#8298bc] text-[#e8edf5]',
-    },
-  } : clerkAppearance, [darkMode]);
-  return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} appearance={appearance}
-    signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`}
-    localization={lang === 'ar' ? {
-      ...arSA,
-      signIn: { ...arSA.signIn, start: { ...arSA.signIn?.start, subtitle: 'تابع إلى حسابك في زورا' } },
-      signUp: { ...arSA.signUp, start: { ...arSA.signUp?.start, title: 'إنشاء حساب جديد', subtitle: 'انضم إلى زورا' } },
-    } : {
-      ...enUS,
-      signIn: { ...enUS.signIn, start: { ...enUS.signIn?.start, subtitle: 'Continue to your ZORA account' } },
-      signUp: { ...enUS.signUp, start: { ...enUS.signUp?.start, subtitle: 'Join ZORA' } },
-    }}
-    routerPush={(to) => setLocation(stripBase(to))}
-    routerReplace={(to) => setLocation(stripBase(to), { replace: true })}>
-    <ClerkQueryClientCacheInvalidator />
+function AppRoutes({ children }: { children: ReactNode }) {
+  return <>
     <RoutedErrorBoundary><ShopShell><Switch>
       <Route path="/" component={HomeRedirect} />
       <Route path="/sign-in/*?" component={SignInRoute} />
       <Route path="/sign-up/*?" component={SignUpRoute} />
+      <Route path="/update-password" component={UpdatePasswordRoute} />
       <Route path="/products" component={CatalogPage} /><Route path="/products/:id" component={ProductPage} /><Route path="/categories" component={CategoriesPage} /><Route path="/deals" component={DealsPage} /><Route path="/favorites" component={FavoritesPage} /><Route path="/cart" component={CartPage} /><Route path="/checkout" component={CheckoutPage} /><Route path="/account" component={AccountPage} /><Route path="/about" component={AboutPage} /><Route path="/contact" component={ContactPage} /><Route component={NotFound} />
     </Switch></ShopShell></RoutedErrorBoundary>
     {children}
-  </ClerkProvider>;
+  </>;
 }
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) { const [location] = useLocation(); return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>; }
-function HomeRedirect() { const { isSignedIn } = useAuth(); return isSignedIn ? <Redirect to="/account" /> : <HomePage />; }
+function HomeRedirect() { return <HomePage />; }
 function SignInRoute() { const { t } = useStore(); return <AuthPage kind="sign-in" copy={t} />; }
 function SignUpRoute() { const { t } = useStore(); return <AuthPage kind="sign-up" copy={t} />; }
+function UpdatePasswordRoute() { const { t, authUser, authLoading } = useStore(); return <PasswordUpdatePage copy={t} user={authUser} isLoading={authLoading} />; }
 
 function ShopShell({ children }: { children: ReactNode }) {
   const { formatPrice } = useCurrency();
-  const { lang, setLang, cart, favorites, products, productStatus, retryProducts, t, darkMode, toggleTheme } = useStore(); const [menuOpen, setMenuOpen] = useState(false); const [searchOpen, setSearchOpen] = useState(false); const [search, setSearch] = useState(''); const [location, setLocation] = useLocation();
+  const { lang, setLang, cart, favorites, products, productStatus, retryProducts, t, darkMode, toggleTheme, authUser, authLoading, guestMode, continueAsGuest } = useStore(); const [menuOpen, setMenuOpen] = useState(false); const [searchOpen, setSearchOpen] = useState(false); const [search, setSearch] = useState(''); const [location, setLocation] = useLocation();
   const count = products.reduce((sum, product) => sum + (cart[product.id] || 0), 0);
   const revealRoot = useScrollReveal(location, lang);
   const needsProducts = location === '/' || location === '/products' || location.startsWith('/products/') || ['/categories', '/deals', '/favorites', '/cart', '/checkout'].includes(location);
-  const pageContent = needsProducts && productStatus === 'loading'
+  const isAuthRoute = ['/sign-in', '/sign-up', '/update-password'].includes(location);
+  const returnTo = `${location}${window.location.search}`;
+  const pageContent = authLoading && !isAuthRoute
+    ? <AuthLoading copy={t} />
+    : !isAuthRoute && !authUser && !guestMode
+      ? <WelcomePage copy={t} returnTo={returnTo} onContinueAsGuest={continueAsGuest} />
+    : needsProducts && productStatus === 'loading'
     ? <ProductLoadingState />
     : needsProducts && productStatus === 'error'
       ? <ProductErrorState onRetry={retryProducts} />
@@ -486,30 +442,30 @@ function CheckoutPage() {
     document.addEventListener('input', markUserEdited, true);
     return () => document.removeEventListener('input', markUserEdited, true);
   }, []);
-  const { cart,t,products }=useStore(); const { isLoaded, isSignedIn } = useAuth(); const { user } = useUser(); const [guest,setGuest]=useState(false); const [done,setDone]=useState(false); const [form,setForm]=useState({name:'',email:'',phone:'',address:''}); const items=products.filter(p=>cart[p.id]); const total=items.reduce((s,p)=>s+p.salePriceKwd*cart[p.id],0);
+  const { cart,t,products,authUser,authLoading }=useStore(); const [guest,setGuest]=useState(false); const [done,setDone]=useState(false); const [form,setForm]=useState({name:'',email:'',phone:'',address:''}); const items=products.filter(p=>cart[p.id]); const total=items.reduce((s,p)=>s+p.salePriceKwd*cart[p.id],0);
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || !user) return;
+    if (authLoading || !authUser) return;
     setForm(current => ({
       ...current,
-      name: touched.current.name ? current.name : current.name || user.fullName || '',
-      email: touched.current.email ? current.email : current.email || user.primaryEmailAddress?.emailAddress || '',
+      name: touched.current.name ? current.name : current.name || (typeof authUser.user_metadata?.full_name === 'string' ? authUser.user_metadata.full_name : ''),
+      email: touched.current.email ? current.email : current.email || authUser.email || '',
     }));
-  }, [isLoaded, isSignedIn, user]);
+  }, [authLoading, authUser]);
   const submit=(e:FormEvent)=>{e.preventDefault();setDone(true);};
   if(done) return <div className="page-enter max-w-3xl mx-auto px-4 py-20 text-center"><div className="zora-green-surface zora-green-icon mx-auto grid h-16 w-16 place-items-center rounded-2xl"><Check size={29}/></div><Eyebrow>{t('تم بنجاح','COMPLETE')}</Eyebrow><h1 className="zora-display text-3xl sm:text-4xl font-extrabold mt-4">{t('شكراً لك، هذا تأكيد تجريبي.','Thank you. Your demo is complete.')}</h1><p className="text-[#68758a] leading-7 mt-4">{t('لم يتم إرسال معلوماتك أو معالجة أي دفعة. هذه تجربة محلية فقط.','Your details were not sent and no payment was processed.')}</p><Link href="/" className="inline-flex mt-7 bg-[#101827] text-white rounded-lg px-6 py-3 text-sm font-bold">{t('العودة للرئيسية','Back to home')}</Link></div>;
   if(!items.length) return <div className="max-w-3xl mx-auto px-4 py-16"><EmptyState title={t('لا يوجد شيء لإكماله','Nothing to check out yet')} body={t('أضف منتجات إلى حقيبتك أولاً.','Add a product to your bag first.')} href="/products" action={t('تسوّق الآن','Explore products')}/></div>;
-  if(!guest && !(isLoaded && isSignedIn)) return <div className="page-enter max-w-2xl mx-auto px-4 sm:px-7 py-12 sm:py-16">
+  if(!guest && !authUser) return <div className="page-enter max-w-2xl mx-auto px-4 sm:px-7 py-12 sm:py-16">
     <PageHeading eyebrow={t('إتمام الطلب','CHECKOUT')} title={t('اختر طريقة المتابعة','Choose how to continue')} subtitle={t('يمكنك إكمال طلبك التجريبي كضيف أو باستخدام حساب زورا.', 'Complete your demo checkout as a guest or with your ZORA account.')} />
-    <CheckoutAccountChoice copy={t} total={formatPrice(total)} onGuest={()=>setGuest(true)} />
+    <CheckoutAccountChoice copy={t} total={formatPrice(total)} onGuest={()=>setGuest(true)} isLoading={authLoading} isAuthenticated={Boolean(authUser)} />
     <Link href="/cart" data-testid="link-guest-back-cart" className="inline-flex mt-5 text-sm font-semibold text-[#2563eb]">{t('الرجوع للسلة','Back to cart')}</Link>
   </div>;
   return <div className="page-enter max-w-[1080px] mx-auto px-4 sm:px-7 py-10 sm:py-14"><div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[.17em] text-[#c57e13] bg-[#fff0d3] rounded-full px-3 py-2 font-extrabold mb-4"><CreditCard size={14}/>{t('وضع تجريبي — لا مدفوعات حقيقية','DEMO MODE — NO REAL PAYMENTS')}</div><PageHeading eyebrow={t('إتمام الطلب','CHECKOUT')} title={t('تفاصيل التوصيل','Delivery details')} subtitle={t('املأ البيانات للتجربة فقط. لا يتم إرسالها أو حفظها على خادم.','For this local demo only. Details are not sent or stored on a server.')}/>
-    {isLoaded && isSignedIn ? <CheckoutIdentity copy={t}/> : <div role="status" data-testid="status-guest-checkout" className="flex items-center gap-2 text-sm font-semibold text-[#2563eb] mb-6"><UserRound size={18}/>{t('أنت تتابع كضيف — بدون حساب','Continuing as a guest — no account required')}</div>}
+    {authUser ? <CheckoutIdentity copy={t} user={authUser}/> : <div role="status" data-testid="status-guest-checkout" className="flex items-center gap-2 text-sm font-semibold text-[#2563eb] mb-6"><UserRound size={18}/>{t('أنت تتابع كضيف — بدون حساب','Continuing as a guest — no account required')}</div>}
     <form onSubmit={submit} className="grid lg:grid-cols-[1fr_350px] gap-8"><div className="bg-white rounded-2xl border border-[#e5eaf1] p-5 sm:p-8"><h2 className="font-bold text-lg mb-5">{t('من سيستلم الطلب؟','Who is receiving this?')}</h2><div className="grid sm:grid-cols-2 gap-4">{[[t('الاسم الكامل','Full name'),'name','text'],[t('البريد الإلكتروني','Email address'),'email','email'],[t('رقم الهاتف','Phone number'),'phone','tel']].map(([label,key,type])=><label key={key} className="grid gap-2 text-xs font-semibold text-[#58657a]">{label}<input required type={type} value={(form as any)[key]} onChange={e=>setForm({...form,[key]:e.target.value})} data-testid={`input-checkout-${key}`} className="h-11 rounded-lg border border-[#dfe6ef] px-3 text-sm text-[#172033] outline-none focus:border-[#2563eb]"/></label>)}</div><label className="grid gap-2 text-xs font-semibold text-[#58657a] mt-4">{t('عنوان التوصيل','Delivery address')}<textarea required rows={3} value={form.address} onChange={e=>setForm({...form,address:e.target.value})} data-testid="input-checkout-address" className="rounded-lg border border-[#dfe6ef] p-3 text-sm text-[#172033] outline-none focus:border-[#2563eb] resize-y"/></label><div className="mt-6 p-4 bg-[#fff7e8] rounded-xl text-xs text-[#7a653d] leading-5">{t('وضع تجريبي: لا يتم الاتصال بأي بوابة دفع، ولا يُنشأ طلب حقيقي.','Demo mode: no payment gateway is contacted and no real order is created.')}</div><button type="submit" data-testid="button-place-demo-order" className="mt-5 h-12 w-full bg-[#101827] text-white rounded-lg font-bold text-sm hover:bg-[#2563eb] transition-colors">{t('تأكيد الطلب التجريبي','Confirm demo order')}</button></div>
        <aside className="bg-white rounded-2xl border border-[#e5eaf1] p-5 h-fit"><h2 className="font-bold">{t('ملخصك','Your summary')}</h2><div className="grid gap-3 mt-5">{items.map(p=><div key={p.id} className="flex justify-between gap-3 text-xs"><span className="text-[#647084]">{t(p.arName,p.name)} × {cart[p.id]}</span><span className="font-semibold shrink-0">{formatPrice(cart[p.id]*p.salePriceKwd)}</span></div>)}</div><div className="h-px bg-[#e7ebf1] my-5"/><div className="flex justify-between font-bold"><span>{t('الإجمالي','Total')}</span><span data-testid="text-checkout-total">{formatPrice(total)}</span></div><div className="mt-4 bg-[#edf3ff] rounded-xl p-3 text-xs"><div className="font-bold">{t('مثال توضيحي فقط · تقسيم افتراضي','Illustrative only · hypothetical split')}</div><div className="text-[#647084] mt-1">{t('لا تمثل خطة دفع مؤكدة أو متاحة.','Not a verified or available payment plan.')}<br />4 × {formatPrice(total/4)}</div></div></aside></form>
   </div>;
 }
-function AccountPage() { const {t}=useStore(); return <AccountProfile copy={t}/>; }
+function AccountPage() { const {t,authUser,authLoading,signOut}=useStore(); return <AccountProfile copy={t} user={authUser} isLoading={authLoading} onSignOut={signOut}/>; }
 function AboutPage() { const {t}=useStore(); return <div className="page-enter"><section className="bg-[#101827] text-white"><div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24"><Eyebrow light>{t('قصتنا','A LITTLE ABOUT US')}</Eyebrow><h1 className="zora-display text-5xl sm:text-7xl max-w-4xl font-extrabold leading-[1.04] mt-5">{t('التقنية الجيدة تغيّر يومك.','Good technology changes your day.')}</h1><p className="mt-6 max-w-2xl text-slate-300 text-base sm:text-lg leading-8">{t('زورا متجر إلكترونيات كويتي بفكرة بسيطة: اختيار أفضل، تجربة أهدأ، وقيمة تشعرك بالرضا.', 'ZORA is a Kuwait-focused electronics storefront built around a simple idea: better picks, a calmer experience, and value that feels right.')}</p></div></section><section className="max-w-[1100px] mx-auto px-5 sm:px-8 py-16 grid md:grid-cols-[.8fr_1.2fr] gap-10"><div><Eyebrow>{t('لماذا زورا؟','WHY ZORA')}</Eyebrow><h2 className="zora-display text-3xl font-extrabold mt-3">{t('أقل ضجيجاً. اختيار أوضح.','Less noise. Better choices.')}</h2></div><div className="grid gap-6 text-sm leading-7 text-[#67748a]"><p>{t('نحن نؤمن بأن التسوق التقني لا يحتاج أن يكون معقداً. نعرض أجهزة وإكسسوارات نحبها، بمعلومات مباشرة وأسعار واضحة بالدينار الكويتي.', 'We believe shopping for tech should not feel complicated. We bring together devices and accessories we like, with direct information and clear KWD pricing.')}</p><p>{t('من أول نظرة حتى اختيارك الأخير، صممنا زورا لتمنحك مساحة لتقرر بثقة. هذه نسخة تجريبية محلية تمثل تجربة متجرنا.', 'From the first look to your final pick, ZORA is designed to give you room to decide with confidence. This local demo represents our storefront experience.')}</p><Link href="/products" className="text-[#2563eb] font-bold inline-flex items-center gap-2">{t('استكشف المجموعة','Explore the collection')}<ArrowLeft size={15}/></Link></div></section><section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pb-4"><BenefitStrip/></section></div>; }
 function ContactPage() {
   const {t}=useStore(); const [sent,setSent]=useState(false); const [form,setForm]=useState({name:'',email:'',message:''});
