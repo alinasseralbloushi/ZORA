@@ -4,7 +4,6 @@ import { Form } from '@/components/ui/form';
 import { Link, useLocation } from 'wouter';
 import { useSendChatMessage } from '@workspace/api-client-react';
 import { ArrowUp, Bot, Check, ChevronDown, RotateCcw, Send, ShieldAlert, Sparkles, Trash2, X } from 'lucide-react';
-import { products } from '@/data/catalog';
 import { useStore } from '@/App';
 import './ShoppingAssistant.css';
 import { useCurrency } from '@/components/CurrencyProvider';
@@ -30,7 +29,7 @@ function serverError(error: unknown, fallback: string) {
 
 export function ShoppingAssistant() {
   const { formatPrice, currency } = useCurrency();
-  const { lang, darkMode, t } = useStore();
+  const { lang, darkMode, t, products } = useStore();
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
