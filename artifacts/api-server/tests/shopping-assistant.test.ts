@@ -38,6 +38,8 @@ test("shopping assistant uses free-only routing and validates provider output", 
         assert.match(body.messages[0].content, /iphone-18-pro-max/);
         assert.match(body.messages[0].content, /iphone-duo/);
         assert.match(body.messages[0].content, /Apple-products-only/);
+        assert.match(body.messages[0].content, /brand-level iPhone-versus-Samsung/);
+        assert.match(body.messages[0].content, /Samsung is not a ZORA product/);
         assert.match(body.messages[0].content, /specifications/);
         assert.match(body.messages[0].content, /Compare only items present in this catalog/);
         assert.match(body.messages[0].content, /apple-watch-ultra-4/);
@@ -116,6 +118,31 @@ test("shopping assistant uses free-only routing and validates provider output", 
       });
       assert.match(result.reply, /starting prices are estimates, not confirmed Kuwait retail offers/);
       assert.deepEqual(result.productIds, ["airpods-pro-3"]);
+    });
+    await suite.test("allows the requested iPhone-versus-Samsung advice without treating Samsung as a store product", async () => {
+      const comparison = {
+        language: "ar" as const,
+        messages: [{ role: "user" as const, content: "آيفون ضد سامسونج: شنو الأفضل؟" }],
+      };
+      globalThis.fetch = async (_url, options) => {
+        const body = JSON.parse(String(options?.body));
+        assert.match(body.messages[0].content, /no universal winner/);
+        assert.match(body.messages[0].content, /Ask which Samsung model/);
+        return Response.json({
+          choices: [{
+            message: {
+              content: JSON.stringify({
+                reply: "آيفون أنسب إذا تبي تكامل Apple وتجربة iOS، وسامسونج إذا تفضل Android وتخصيص أكبر. ماكو جهاز أفضل للجميع؛ إذا تحدد الموديلين أقارن المواصفات والسعر بدقة.",
+                productIds: [],
+              }),
+            },
+          }],
+        });
+      };
+      const result = await askShoppingAssistant(comparison);
+      assert.match(result.reply, /آيفون أنسب/);
+      assert.match(result.reply, /سامسونج/);
+      assert.deepEqual(result.productIds, []);
     });
     await suite.test("returns a rate-limit error with no retry or paid fallback", async () => {
       let calls = 0;

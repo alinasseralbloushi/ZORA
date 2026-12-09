@@ -3,11 +3,11 @@ name: ZORA assistant scope
 description: User requirements for the customer shopping assistant and its cost boundary
 ---
 
-The ZORA customer assistant should answer questions about store products and suggest purchases based on customer needs. The user chose OpenRouter and explicitly requested a free API.
+The ZORA customer assistant should answer questions about store products and suggest Apple purchases based on customer needs. The user chose OpenRouter and explicitly requested a free API. It may also give neutral, brand-level comparisons of Apple versus competitors such as Samsung, but must not claim competitors are sold by ZORA.
 
-**Why:** The user asked for product guidance and shopping suggestions using OpenRouter without paid API usage.
+**Why:** The user asked for product guidance and shopping suggestions using OpenRouter without paid API usage, and later explicitly asked it to compare iPhone versus Samsung and say which is better.
 
-**How to apply:** Keep recommendations grounded in the store catalog. Use only free inference routing and never silently fall back to paid models. Free-provider availability and quotas are not unlimited; show an explicit unavailable/limit message instead of incurring charges.
+**How to apply:** Keep purchase recommendations grounded in the Apple-only store catalog. Brand-level competitor advice may use general non-time-sensitive trade-offs, but ask for the Samsung model and never guess its current specifications or price. Use only free inference routing and never silently fall back to paid models. Free-provider availability and quotas are not unlimited; show an explicit unavailable/limit message instead of incurring charges.
 
 Update the chat automatically after each question, rather than reloading the whole page.
 

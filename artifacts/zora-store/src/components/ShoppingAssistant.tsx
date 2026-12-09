@@ -152,8 +152,8 @@ export function ShoppingAssistant() {
     });
 
   const suggestions = isArabic
-    ? ['شنو الفرق بين آيفون ديو وآيفون 18 برو؟', 'شنو الفرق بين AirPods Pro 3 وAirPods Max 2؟']
-    : ['Compare iPhone Duo and iPhone 18 Pro', 'Compare AirPods Pro 3 and AirPods Max 2'];
+    ? ['آيفون ضد سامسونج: شنو الأفضل؟', 'شنو الفرق بين AirPods Pro 3 وAirPods Max 2؟']
+    : ['iPhone vs Samsung: which is better?', 'Compare AirPods Pro 3 and AirPods Max 2'];
 
   return (
     <div className={`zora-assistant ${darkMode ? 'is-dark' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
