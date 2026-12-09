@@ -6,7 +6,9 @@ import { supabase } from '@/lib/supabase';
 
 export type AuthCopy = (arabic: string, english: string) => string;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const productionAuthOrigin = 'https://premium-electronics-store.replit.app';
 const href = (path: string) => `${basePath}${path}`;
+const authRedirectUrl = (path: string) => new URL(`${basePath}${path}`, productionAuthOrigin).toString();
 
 function safeReturnTo(value: string | null): string {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return '/';
@@ -125,7 +127,7 @@ export function AuthPage({ kind, copy }: { kind: 'sign-in' | 'sign-up'; copy: Au
     setNotice(null);
     try {
       if (resetMode) {
-        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}${href('/update-password')}` });
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: authRedirectUrl('/update-password') });
         if (error) {
           setNotice({ kind: 'error', message: friendlyAuthError(error, 'reset', copy) });
           return;
@@ -148,7 +150,7 @@ export function AuthPage({ kind, copy }: { kind: 'sign-in' | 'sign-up'; copy: Au
         password,
         options: {
           data: { full_name: trimmedName },
-          emailRedirectTo: `${window.location.origin}${basePath}${destination}`,
+          emailRedirectTo: authRedirectUrl(destination),
         },
       });
       if (error) {
