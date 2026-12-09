@@ -57,6 +57,35 @@ export function WelcomePage({ copy, returnTo, onContinueAsGuest }: { copy: AuthC
 
 type AuthNotice = { kind: 'success' | 'error'; message: string };
 
+function friendlyAuthError(error: unknown, kind: 'sign-in' | 'sign-up' | 'reset', copy: AuthCopy): string {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (message.includes('email not confirmed') || message.includes('email_not_confirmed')) {
+    return copy('تحقق من بريدك الإلكتروني ثم سجّل الدخول.', 'Confirm your email, then sign in.');
+  }
+  if (message.includes('invalid login credentials')) {
+    return copy('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'The email or password is incorrect.');
+  }
+  if (message.includes('already registered') || message.includes('already exists')) {
+    return copy('قد يكون لديك حساب بهذا البريد. جرّب تسجيل الدخول.', 'An account may already exist for this email. Try signing in.');
+  }
+  if (message.includes('invalid email') || message.includes('email address is invalid')) {
+    return copy('أدخل بريداً إلكترونياً صالحاً.', 'Enter a valid email address.');
+  }
+  if (message.includes('password') && /(weak|short|least|characters|length)/.test(message)) {
+    return copy('اختر كلمة مرور أطول وأكثر أماناً.', 'Choose a longer, stronger password.');
+  }
+  if (error instanceof TypeError || message.includes('fetch') || message.includes('network')) {
+    return copy('تعذر الاتصال بخدمة الحساب. تحقق من الإنترنت وحاول مجدداً.', 'Could not reach the account service. Check your connection and retry.');
+  }
+  if (kind === 'reset') {
+    return copy('تعذر إرسال رابط إعادة التعيين. تحقق من البريد وحاول مجدداً.', 'Could not send the reset link. Check the email address and try again.');
+  }
+  if (kind === 'sign-in') {
+    return copy('تعذر تسجيل الدخول. تحقق من بياناتك وحاول مجدداً.', 'Could not sign in. Check your details and try again.');
+  }
+  return copy('تعذر إنشاء الحساب. تحقق من البيانات وحاول مجدداً.', 'Could not create the account. Check your details and try again.');
+}
+
 export function AuthPage({ kind, copy }: { kind: 'sign-in' | 'sign-up'; copy: AuthCopy }) {
   const [, setLocation] = useLocation();
   const url = new URL(window.location.href);
@@ -78,42 +107,71 @@ export function AuthPage({ kind, copy }: { kind: 'sign-in' | 'sign-up'; copy: Au
       setNotice({ kind: 'error', message: copy('خدمة الحساب غير متاحة حالياً. حاول مجدداً لاحقاً.', 'Account service is unavailable right now. Please try again later.') });
       return;
     }
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedName = fullName.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setNotice({ kind: 'error', message: copy('أدخل بريداً إلكترونياً صالحاً.', 'Enter a valid email address.') });
+      return;
+    }
+    if (kind === 'sign-up' && trimmedName.length < 2) {
+      setNotice({ kind: 'error', message: copy('أدخل اسمك الكامل، بحرفين على الأقل.', 'Enter your full name using at least two characters.') });
+      return;
+    }
+    if (kind === 'sign-up' && password.length < 8) {
+      setNotice({ kind: 'error', message: copy('يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل.', 'Your password must contain at least 8 characters.') });
+      return;
+    }
     setLoading(true);
     setNotice(null);
     try {
       if (resetMode) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}${href('/update-password')}` });
-        if (error) throw error;
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}${href('/update-password')}` });
+        if (error) {
+          setNotice({ kind: 'error', message: friendlyAuthError(error, 'reset', copy) });
+          return;
+        }
         setNotice({ kind: 'success', message: copy('إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة المرور.', 'If that email is registered, a password reset link is on its way.') });
         return;
       }
       if (kind === 'sign-in') {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-        setLocation(destination);
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+        if (error) {
+          setNotice({ kind: 'error', message: friendlyAuthError(error, 'sign-in', copy) });
+          return;
+        }
+        setNotice({ kind: 'success', message: copy('تم تسجيل الدخول. جارٍ فتح المتجر…', 'Signed in. Opening the marketplace…') });
+        window.setTimeout(() => setLocation(destination), 450);
         return;
       }
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: normalizedEmail,
         password,
         options: {
-          data: { full_name: fullName.trim() },
+          data: { full_name: trimmedName },
           emailRedirectTo: `${window.location.origin}${basePath}${destination}`,
         },
       });
-      if (error) throw error;
-      if (data.session) {
-        setLocation(destination);
+      if (error) {
+        setNotice({ kind: 'error', message: friendlyAuthError(error, 'sign-up', copy) });
+        return;
+      }
+      if (data.session && data.user) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .eq('id', data.user.id)
+          .maybeSingle();
+        if (profileError || !profile || profile.full_name !== trimmedName) {
+          setNotice({ kind: 'error', message: copy('تم إنشاء الحساب، لكن تعذر التحقق من الملف الشخصي. حاول تسجيل الدخول مجدداً.', 'The account was created, but its profile could not be verified. Please try signing in again.') });
+          return;
+        }
+        setNotice({ kind: 'success', message: copy('تم إنشاء حسابك. جارٍ فتح المتجر…', 'Your account is ready. Opening the marketplace…') });
+        window.setTimeout(() => setLocation(destination), 450);
       } else {
         setNotice({ kind: 'success', message: copy('تحقق من بريدك الإلكتروني لإكمال إنشاء الحساب.', 'Check your email to finish creating your account.') });
       }
-    } catch {
-      const message = resetMode
-        ? copy('تعذر إرسال رابط إعادة التعيين. تحقق من البريد وحاول مجدداً.', 'Could not send the reset link. Check the email address and try again.')
-        : kind === 'sign-in'
-          ? copy('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.', 'Could not sign in. Check your email and password.')
-          : copy('تعذر إنشاء الحساب. تحقق من البيانات وحاول مجدداً.', 'Could not create the account. Check your details and try again.');
-      setNotice({ kind: 'error', message });
+    } catch (error) {
+      setNotice({ kind: 'error', message: friendlyAuthError(error, resetMode ? 'reset' : kind, copy) });
     } finally {
       setLoading(false);
     }
