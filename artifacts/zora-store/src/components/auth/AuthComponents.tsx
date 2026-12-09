@@ -61,6 +61,19 @@ type AuthNotice = { kind: 'success' | 'error'; message: string };
 
 function friendlyAuthError(error: unknown, kind: 'sign-in' | 'sign-up' | 'reset', copy: AuthCopy): string {
   const message = error instanceof Error ? error.message.toLowerCase() : '';
+  const code = error && typeof error === 'object' && 'code' in error ? String(error.code).toLowerCase() : '';
+  if (code.includes('email_address_not_authorized') || message.includes('email address not authorized')) {
+    return copy(
+      'لم يتمكن Supabase من إرسال رسالة التأكيد لهذا البريد. يلزم إعداد SMTP مخصص في إعدادات Auth.',
+      'Supabase could not send a confirmation email to this address. Configure custom SMTP in Auth settings.',
+    );
+  }
+  if ((message.includes('redirect') || code.includes('redirect')) && /(allow|not allowed|invalid|authorized)/.test(`${message} ${code}`)) {
+    return copy(
+      'رابط التأكيد غير مسموح به في Supabase. أضف نطاق المتجر إلى إعدادات Auth → URL Configuration.',
+      'Supabase blocked the confirmation link. Add the store domain under Auth → URL Configuration.',
+    );
+  }
   if (message.includes('email not confirmed') || message.includes('email_not_confirmed')) {
     return copy('تحقق من بريدك الإلكتروني ثم سجّل الدخول.', 'Confirm your email, then sign in.');
   }
