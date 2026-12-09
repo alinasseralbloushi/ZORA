@@ -180,7 +180,7 @@ function ShopShell({ children }: { children: ReactNode }) {
   const pageContent = authLoading && !isAuthRoute
     ? <AuthLoading copy={t} />
     : !isAuthRoute && !authUser && !guestMode
-      ? <WelcomePage copy={t} returnTo={returnTo} onContinueAsGuest={continueAsGuest} />
+      ? <WelcomePage copy={t} returnTo={returnTo} onContinueAsGuest={() => { continueAsGuest(); setLocation('/'); }} />
     : needsProducts && productStatus === 'loading'
     ? <ProductLoadingState />
     : needsProducts && productStatus === 'error'
