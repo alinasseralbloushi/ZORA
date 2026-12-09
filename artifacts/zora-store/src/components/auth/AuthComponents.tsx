@@ -65,7 +65,10 @@ function friendlyAuthError(error: unknown, kind: 'sign-in' | 'sign-up' | 'reset'
     return copy('تحقق من بريدك الإلكتروني ثم سجّل الدخول.', 'Confirm your email, then sign in.');
   }
   if (message.includes('invalid login credentials')) {
-    return copy('البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'The email or password is incorrect.');
+    return copy(
+      'تعذر تسجيل الدخول. إذا لم تنشئ حساباً في زورا، سجّل حساباً جديداً. وإذا سبق أن سجلت، تحقق من بريدك أو استخدم نسيت كلمة المرور.',
+      'We couldn’t sign you in. If you haven’t created a ZORA account, sign up first. If you have, confirm your email or use Forgot password.',
+    );
   }
   if (message.includes('already registered') || message.includes('already exists')) {
     return copy('قد يكون لديك حساب بهذا البريد. جرّب تسجيل الدخول.', 'An account may already exist for this email. Try signing in.');
