@@ -24,8 +24,12 @@ router.post("/chat", async (req, res): Promise<void> => {
     res.json(SendChatMessageResponse.parse(await askShoppingAssistant(parsed.data)));
   } catch (error) {
     const status = error instanceof AssistantError ? error.status : 503;
-    req.log.warn({ status }, "Shopping assistant request unavailable");
-    if (status === 429) res.setHeader("Retry-After", "60");
+    const kind = error instanceof AssistantError ? error.kind : "unexpected";
+    req.log.warn({ status, kind }, "Shopping assistant request unavailable");
+    if (status === 429) {
+      const retryAfter = error instanceof AssistantError ? error.retryAfter : undefined;
+      res.setHeader("Retry-After", String(retryAfter ?? 60));
+    }
     res.status(status).json({
       error: status === 429
         ? ar ? "وصلنا حد OpenRouter المجاني مؤقتاً. جرّب لاحقاً؛ لن نتحول إلى موديل مدفوع." : "OpenRouter's free usage limit has been reached. Please try later; we will not switch to a paid model."

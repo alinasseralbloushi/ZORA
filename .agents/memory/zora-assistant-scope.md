@@ -25,4 +25,4 @@ Free OpenRouter routing can select reasoning models that return no visible answe
 
 **Why:** Live currency-analysis checks received successful upstream responses with null message content under a short token allowance.
 
-**How to apply:** Disable optional reasoning for short explanations and allow enough output tokens; still reject empty or unverified output rather than substituting a fabricated answer.
+**How to apply:** OpenRouter counts hidden reasoning against `max_tokens`. Disable optional reasoning for short answers and allow enough output tokens; still reject empty or unverified output rather than substituting a fabricated answer. Count each bounded automatic retry against the shared free-tier request budget.

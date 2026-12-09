@@ -152,8 +152,8 @@ export function ShoppingAssistant() {
     });
 
   const suggestions = isArabic
-    ? ['أبغى أفضل خيار بسعر مناسب', 'ما الفرق بين آيفون وسامسونج؟']
-    : [`Show me a great option under ${currency === 'USD' ? '300 USD' : '100 KWD'}`, 'What should I look for in a new phone?'];
+    ? ['شنو الفرق بين آيفون ديو وآيفون 18 برو؟', 'شنو الفرق بين AirPods Pro 3 وAirPods Max 2؟']
+    : ['Compare iPhone Duo and iPhone 18 Pro', 'Compare AirPods Pro 3 and AirPods Max 2'];
 
   return (
     <div className={`zora-assistant ${darkMode ? 'is-dark' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
